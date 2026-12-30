@@ -57,7 +57,7 @@ def aqi_to_category(aqi):
 
 df["category"] = df["aqi"].apply(aqi_to_category)
 
-df.to_csv("data/processed/hcmc_aqi_labeled.csv", index=False)
+df.to_csv("data/hcmc_aqi_labeled.csv", index=False)
 
 # 4. CHIA TẬP TRAIN / VAL / TEST (70% / 15% / 15%)
 def stratified_split(dataframe, target_col, train_ratio=0.7, val_ratio=0.15, seed=42):
@@ -79,6 +79,11 @@ def stratified_split(dataframe, target_col, train_ratio=0.7, val_ratio=0.15, see
         dataframe.loc[test_idx].reset_index(drop=True),
     )
 train_df, val_df, test_df = stratified_split(df, "category")
+
+# Xuất ra các file CSV chưa chuẩn hóa
+train_df.to_csv("data/unscaled/train.csv", index=False)
+val_df.to_csv("data/unscaled/val.csv", index=False)
+test_df.to_csv("data/unscaled/test.csv", index=False)
 
 # 5. CHUẨN HÓA MIN-MAX
 feature_cols = [
