@@ -1,0 +1,6 @@
+{
+    "task": "classification",
+    "criterion": "Val_F1_macro",
+    "best_depth": 5,
+    "best_score": 0.9979401248883094
+}
