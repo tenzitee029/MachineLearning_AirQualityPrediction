@@ -1,0 +1,8 @@
+{
+  "classification": {
+    "k": 1
+  },
+  "regression": {
+    "k": 3
+  }
+}

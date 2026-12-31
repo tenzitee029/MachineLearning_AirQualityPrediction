@@ -13,6 +13,10 @@ MODEL_PATHS = {
     "random_forest": {
         "classification": MODEL_DIR / "random_forest/rf_classifier.pkl",
         "regression": MODEL_DIR / "random_forest/rf_regressor.pkl"
+    },
+    "knn": {
+        "classification": MODEL_DIR / "knn/knn_classifier.pkl",
+        "regression": MODEL_DIR / "knn/knn_regressor.pkl"
     }
 }
 
@@ -32,3 +36,7 @@ def load_models():
         }
 
     return models
+
+
+def load_scaler():
+    return load_model(MODEL_DIR / "scaler_params.pkl")
