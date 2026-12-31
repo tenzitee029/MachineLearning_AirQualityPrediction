@@ -4,7 +4,7 @@ Thuật toán Multi-task Random Forest tự cài đặt (From Scratch) dự đo�
   2. Hồi quy dự đoán chỉ số AQI liên tục            -> MSE & Độ giảm phương sai chuẩn hóa
 
 Một rừng cây duy nhất chia sẻ cấu trúc:
-  - Tại mỗi nút chia, tối ưu điểm tổng hợp: score = alpha * norm_IG + (1 - alpha) * norm_MSE_red.
+  - Tại mỗi nút chia, tối ưu điểm tổng hợp: score = norm_IG + norm_MSE_red.
   - Mỗi nút lá lưu đồng thời (nhãn_lớp, aqi_trung_bình).
   - Dự đoán 1 lần trả về cả (y_pred_cls, y_pred_reg).
 """
@@ -59,10 +59,9 @@ class MultiTaskDecisionTreeScratch:
     và độ giảm MSE (Hồi quy) đã chuẩn hóa về [0, 1]. Mỗi nút lá lưu (nhãn_lớp, aqi_trung_bình).
     """
 
-    def __init__(self, max_depth=None, max_features=8, alpha=0.5):
+    def __init__(self, max_depth=None, max_features=8):
         self.max_depth = max_depth
         self.max_features = max_features
-        self.alpha = alpha
         self.root = None
         self.num_classes = 0
         self.feature_importances_ = None
@@ -133,7 +132,7 @@ class MultiTaskDecisionTreeScratch:
         else:
             norm_reg = np.zeros(len(valid), dtype=np.float64)
 
-        scores = self.alpha * norm_cls + (1.0 - self.alpha) * norm_reg
+        scores = norm_cls + norm_reg
         best_idx = int(np.argmax(scores))
         pos = int(valid[best_idx])
         best_threshold = float((x_sorted[pos] + x_sorted[pos + 1]) / 2.0)
@@ -194,11 +193,10 @@ class MultiTaskRandomForestScratch:
     và Hồi quy (aqi) từ cùng một tập cây quyết định chia sẻ cấu trúc.
     """
 
-    def __init__(self, n_estimators=100, max_depth=None, max_features=8, alpha=0.5, bootstrap=True, random_state=42):
+    def __init__(self, n_estimators=100, max_depth=None, max_features=8, bootstrap=True, random_state=42):
         self.n_estimators = n_estimators
         self.max_depth = max_depth
         self.max_features = max_features
-        self.alpha = alpha
         self.bootstrap = bootstrap
         self.random_state = random_state
         self.trees = []
@@ -220,7 +218,6 @@ class MultiTaskRandomForestScratch:
             tree = MultiTaskDecisionTreeScratch(
                 max_depth=self.max_depth,
                 max_features=self.max_features,
-                alpha=self.alpha,
             )
             tree.fit(X_sub, y_cls_sub, y_reg_sub, num_classes=num_classes, rng=rng)
             self.trees.append(tree)
