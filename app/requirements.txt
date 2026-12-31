@@ -1,0 +1,3 @@
+numpy>=2.0
+pandas
+pywebview==6.2.1

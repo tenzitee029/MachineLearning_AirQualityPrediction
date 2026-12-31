@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dự đoán Chất lượng Không khí TP.HCM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <!-- APP_CSS -->
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Biểu tượng lá cây kết hợp luồng khí -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Dự đoán Chất lượng Không khí TP.HCM</h1>
+          <p>Giao diện tương tác với các mô hình Machine Learning (Regression & Classification) đã huấn luyện bằng Python</p>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <span class="pill pill-location">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          TP. Hồ Chí Minh
+        </span>
+        <span class="pill pill-mode-demo" id="modeBadge">
+          <span class="pill-dot"></span>
+          Prototype • Dữ liệu Demo
+        </span>
+      </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH 1 TRANG -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI: CHỌN THUẬT TOÁN & NHẬP 13 ĐẶC TRƯNG -->
+      <div class="column-left">
+        <!-- 1. Lựa chọn thuật toán -->
+        <section class="card" aria-labelledby="algo-heading">
+          <div class="card-header">
+            <div>
+              <h2 class="section-title" id="algo-heading">
+                <span class="step-badge">1</span>
+                Lựa chọn thuật toán
+              </h2>
+              <p class="section-subtitle">Chọn duy nhất một mô hình đã huấn luyện để thực hiện dự đoán</p>
+            </div>
+          </div>
+
+          <div class="algo-grid" role="radiogroup" aria-label="Danh sách thuật toán Machine Learning">
+            <!-- KNN -->
+            <label class="algo-card" data-algo="knn">
+              <input type="radio" name="algorithm" value="knn" />
+              <div class="algo-top">
+                <div class="algo-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                    <circle cx="5" cy="6" r="2"></circle>
+                    <circle cx="19" cy="7" r="2"></circle>
+                    <circle cx="6" cy="18" r="2"></circle>
+                    <circle cx="18" cy="17" r="2"></circle>
+                    <path d="m7 7.5 3.3 2.8M17.2 8.2l-3.4 2.4M7.7 16.5l2.8-2.8M16.3 15.7l-2.6-2.2" opacity="0.55"></path>
+                  </svg>
+                </div>
+                <span class="algo-radio" aria-hidden="true"></span>
+              </div>
+              <div class="algo-body">
+                <div class="algo-name">K-Nearest Neighbors (KNN)</div>
+                <div class="algo-desc">So sánh với các điểm dữ liệu lân cận gần nhất trong không gian đặc trưng.</div>
+              </div>
+              <span class="algo-mobile-radio" aria-hidden="true"></span>
+            </label>
+
+            <!-- Random Forest (mặc định) -->
+            <label class="algo-card is-selected" data-algo="random_forest">
+              <input type="radio" name="algorithm" value="random_forest" checked />
+              <div class="algo-top">
+                <div class="algo-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22v-6"></path>
+                    <path d="M12 8V2"></path>
+                    <path d="M5 12h14"></path>
+                    <path d="M7 16a3 3 0 0 1-3-3c0-2 2-4 4-4"></path>
+                    <path d="M17 16a3 3 0 0 0 3-3c0-2-2-4-4-4"></path>
+                    <path d="M12 2c2.5 2.5 4 5 4 7H8c0-2 1.5-4.5 4-7Z"></path>
+                  </svg>
+                </div>
+                <span class="algo-radio" aria-hidden="true"></span>
+              </div>
+              <div class="algo-body">
+                <div class="algo-name">Random Forest</div>
+                <div class="algo-desc">Kết hợp dự đoán từ nhiều cây quyết định độc lập để tăng độ ổn định.</div>
+              </div>
+              <span class="algo-mobile-radio" aria-hidden="true"></span>
+            </label>
+
+            <!-- Decision Tree -->
+            <label class="algo-card" data-algo="decision_tree">
+              <input type="radio" name="algorithm" value="decision_tree" />
+              <div class="algo-top">
+                <div class="algo-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                    <rect x="3" y="17" width="6" height="4" rx="1"></rect>
+                    <rect x="15" y="17" width="6" height="4" rx="1"></rect>
+                    <path d="M12 7v5M6 17v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"></path>
+                  </svg>
+                </div>
+                <span class="algo-radio" aria-hidden="true"></span>
+              </div>
+              <div class="algo-body">
+                <div class="algo-name">Decision Tree</div>
+                <div class="algo-desc">Phân nhánh theo các ngưỡng điều kiện trực quan và dễ diễn giải.</div>
+              </div>
+              <span class="algo-mobile-radio" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. Nhập 13 đặc trưng -->
+        <section class="card" aria-labelledby="input-heading">
+          <div class="card-header">
+            <div>
+              <h2 class="section-title" id="input-heading">
+                <span class="step-badge">2</span>
+                Nhập thông số đầu vào (13 đặc trưng)
+              </h2>
+              <p class="section-subtitle">Cho phép nhập giá trị số hợp lệ tùy ý theo đúng đơn vị dữ liệu huấn luyện Python</p>
+            </div>
+            <span class="sample-chip is-hidden" id="sampleChip">Mẫu đang nạp</span>
+          </div>
+
+          <form id="predictionForm" novalidate>
+            <!-- Nhóm 1: 8 thông số ô nhiễm -->
+            <fieldset class="feature-group">
+              <legend class="group-label">
+                <span class="group-label-left">
+                  <span class="group-dot-blue" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                    </svg>
+                  </span>
+                  Thông số ô nhiễm (8 đặc trưng)
+                </span>
+                <span class="group-hint">Giá trị số thực tùy ý</span>
+              </legend>
+
+              <div class="inputs-grid-4">
+                <div class="field" data-field="co">
+                  <label for="input-co">CO</label>
+                  <div class="input-wrap">
+                    <input id="input-co" name="co" type="number" step="any" placeholder="VD: 420.5" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="no">
+                  <label for="input-no">NO</label>
+                  <div class="input-wrap">
+                    <input id="input-no" name="no" type="number" step="any" placeholder="VD: 12.4" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="no2">
+                  <label for="input-no2">NO₂</label>
+                  <div class="input-wrap">
+                    <input id="input-no2" name="no2" type="number" step="any" placeholder="VD: 34.8" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="o3">
+                  <label for="input-o3">O₃</label>
+                  <div class="input-wrap">
+                    <input id="input-o3" name="o3" type="number" step="any" placeholder="VD: 58.2" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="so2">
+                  <label for="input-so2">SO₂</label>
+                  <div class="input-wrap">
+                    <input id="input-so2" name="so2" type="number" step="any" placeholder="VD: 16.0" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="pm2_5">
+                  <label for="input-pm2_5">PM2.5</label>
+                  <div class="input-wrap">
+                    <input id="input-pm2_5" name="pm2_5" type="number" step="any" placeholder="VD: 28.6" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="pm10">
+                  <label for="input-pm10">PM10</label>
+                  <div class="input-wrap">
+                    <input id="input-pm10" name="pm10" type="number" step="any" placeholder="VD: 49.3" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="nh3">
+                  <label for="input-nh3">NH₃</label>
+                  <div class="input-wrap">
+                    <input id="input-nh3" name="nh3" type="number" step="any" placeholder="VD: 6.5" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Nhóm 2: 5 thông số môi trường -->
+            <fieldset class="feature-group">
+              <legend class="group-label">
+                <span class="group-label-left">
+                  <span class="group-dot-green" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path>
+                    </svg>
+                  </span>
+                  Thông số môi trường (5 đặc trưng)
+                </span>
+                <span class="group-hint">Điều kiện thời tiết & sự kiện</span>
+              </legend>
+
+              <div class="inputs-grid-2">
+                <div class="field" data-field="temperature">
+                  <label for="input-temperature">
+                    <span>Nhiệt độ</span>
+                    <span class="field-unit">(°C)</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input id="input-temperature" name="temperature" type="number" step="any" placeholder="VD: 31.5" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="humidity">
+                  <label for="input-humidity">
+                    <span>Độ ẩm</span>
+                    <span class="field-unit">(%)</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input id="input-humidity" name="humidity" type="number" step="any" placeholder="VD: 68" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="rainfall">
+                  <label for="input-rainfall">
+                    <span>Lượng mưa</span>
+                    <span class="field-unit">(mm)</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input id="input-rainfall" name="rainfall" type="number" step="any" placeholder="VD: 0" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field" data-field="wind_speed">
+                  <label for="input-wind_speed">
+                    <span>Tốc độ gió</span>
+                    <span class="field-unit">(km/h)</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input id="input-wind_speed" name="wind_speed" type="number" step="any" placeholder="VD: 12.2" inputmode="decimal" />
+                  </div>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field field-full">
+                  <div class="segmented-row">
+                    <div class="segmented-meta">
+                      <span class="field-title">Sự kiện bất thường</span>
+                      <span>Ghi nhận yếu tố đột biến (cháy cục bộ, lễ hội, kẹt xe kéo dài...)</span>
+                    </div>
+                    <div class="segmented" role="radiogroup" aria-label="Sự kiện bất thường">
+                      <label>
+                        <input type="radio" name="abnormal_event" value="0" checked />
+                        Không
+                      </label>
+                      <label class="opt-yes">
+                        <input type="radio" name="abnormal_event" value="1" />
+                        Có
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Thông báo lỗi tổng hợp -->
+            <div class="form-alert" id="formAlert" role="alert">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span id="formAlertText">Vui lòng nhập đầy đủ giá trị số hợp lệ cho cả 12 ô số liệu.</span>
+            </div>
+
+            <!-- Bộ 3 nút thao tác -->
+            <div class="actions-bar">
+              <button type="submit" class="btn btn-primary" id="predictBtn">
+                <span class="spinner" aria-hidden="true"></span>
+                <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span id="predictBtnText">Dự đoán</span>
+              </button>
+
+              <button type="button" class="btn btn-secondary" id="sampleBtn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="12" y1="18" x2="12" y2="12"></line>
+                  <line x1="9" y1="15" x2="15" y2="15"></line>
+                </svg>
+                Nhập dữ liệu mẫu
+              </button>
+
+              <button type="button" class="btn btn-ghost" id="resetBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                Đặt lại
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- CỘT PHẢI: HIỂN THỊ 2 KẾT QUẢ ĐỘC LẬP -->
+      <aside class="column-right" id="resultPanel" aria-label="Kết quả dự đoán chất lượng không khí">
+        <div class="card result-card">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">
+                <span class="step-badge">3</span>
+                Kết quả dự đoán
+              </h2>
+              <p class="section-subtitle">Hiển thị song song 2 đầu ra độc lập: Regression & Classification</p>
+            </div>
+          </div>
+
+          <!-- Thanh trạng thái xử lý & tên thuật toán -->
+          <div class="status-bar">
+            <div class="active-model-info">
+              <small>Thuật toán đang chọn</small>
+              <strong id="activeModelName">Random Forest</strong>
+            </div>
+            <div class="status-badge" id="statusBadge" aria-live="polite">
+              <span class="status-dot"></span>
+              <span id="statusText">Chờ nhập liệu</span>
+            </div>
+          </div>
+
+          <!-- Thông báo minh bạch chế độ demo -->
+          <div class="demo-banner" id="demoBanner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <div>
+              <strong>Ghi chú Demo (Prototype):</strong> Kết quả bên dưới sử dụng dữ liệu mẫu cố định để mô phỏng API Python (không tính toán hay huấn luyện mô hình bằng JavaScript). Hai đầu ra Regression và Classification hoàn toàn tách biệt.
+            </div>
+          </div>
+
+          <!-- Nhắc khi người dùng đổi thuật toán sau khi đã có kết quả -->
+          <div class="stale-note" id="staleNote">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span id="staleNoteText">Bạn đã đổi thuật toán. Nhấn “Dự đoán” để lấy kết quả mới.</span>
+          </div>
+
+          <!-- KẾT QUẢ 1: REGRESSION (ĐỒNG HỒ AQI 0 - 500) -->
+          <div class="output-box" id="regressionBox">
+            <div class="output-box-header">
+              <span class="output-title">Chỉ số AQI dự đoán</span>
+              <span class="output-kicker kicker-reg">Regression</span>
+            </div>
+
+            <div class="gauge-wrapper">
+              <svg class="gauge-svg" viewBox="0 0 320 184" role="img" aria-label="Đồng hồ đo AQI từ 0 đến 500">
+                <!-- Vòng nền -->
+                <path id="gaugeBaseTrack" fill="none" stroke="#e5eef4" stroke-width="20" stroke-linecap="round"></path>
+                <!-- 6 dải tham chiếu thang 0 - 500 -->
+                <g id="gaugeSegments"></g>
+                <!-- Vạch chia phụ -->
+                <path id="gaugeInnerTrack" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 5"></path>
+                <!-- Vạch và nhãn mốc 0 -> 500 -->
+                <g id="gaugeTicks"></g>
+                <!-- Kim chỉ số -->
+                <g id="gaugeNeedle">
+                  <polygon points="155.5,160 160,62 164.5,160" fill="#0f172a"></polygon>
+                </g>
+                <!-- Trục kim -->
+                <circle cx="160" cy="160" r="10.5" fill="#ffffff" stroke="#0f172a" stroke-width="3"></circle>
+                <circle cx="160" cy="160" r="3.5" fill="#0284c7"></circle>
+              </svg>
+
+              <div class="aqi-readout">
+                <div class="aqi-number" id="aqiValue">--</div>
+                <div class="aqi-sub">Thang đo AQI: 0 – 500</div>
+                <div class="aqi-clamp-warning" id="aqiClampWarning"></div>
+              </div>
+            </div>
+
+            <div class="output-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18"></path>
+                <path d="m19 9-5 5-4-4-3 3"></path>
+              </svg>
+              <span id="regressionNote">Đầu ra độc lập từ nhánh mô hình Regression.</span>
+            </div>
+          </div>
+
+          <!-- KẾT QUẢ 2: CLASSIFICATION (6 MỨC PHÂN LOẠI MÀU ĐỘC LẬP) -->
+          <div class="output-box" id="classificationBox">
+            <div class="output-box-header">
+              <span class="output-title">Mức độ chất lượng không khí</span>
+              <span class="output-kicker kicker-cls">Classification</span>
+            </div>
+
+            <div class="category-display" id="categoryDisplay">
+              <div class="category-icon-box" id="categoryIconBox" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.8-2.4 2.3-2.4 3.8"></path>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </div>
+              <div class="category-text">
+                <div class="category-label-row">
+                  <span class="category-value" id="categoryValue">Chưa có kết quả</span>
+                  <span class="category-pill" id="categoryPill"></span>
+                </div>
+                <p class="category-desc" id="categoryDesc">
+                  Nhập 13 thông số và nhấn “Dự đoán” để nhận nhãn phân loại trực tiếp từ mô hình.
+                </p>
+              </div>
+            </div>
+
+            <!-- Chú thích 6 mức chất lượng không khí -->
+            <div class="legend-grid" id="legendGrid" aria-label="6 mức phân loại chất lượng không khí">
+              <div class="legend-item" data-level="Tốt">
+                <span class="legend-swatch" style="background: var(--aqi-good);"></span>
+                Tốt
+              </div>
+              <div class="legend-item" data-level="Trung bình">
+                <span class="legend-swatch" style="background: var(--aqi-moderate);"></span>
+                Trung bình
+              </div>
+              <div class="legend-item" data-level="Kém">
+                <span class="legend-swatch" style="background: var(--aqi-poor);"></span>
+                Kém
+              </div>
+              <div class="legend-item" data-level="Xấu">
+                <span class="legend-swatch" style="background: var(--aqi-unhealthy);"></span>
+                Xấu
+              </div>
+              <div class="legend-item" data-level="Rất xấu">
+                <span class="legend-swatch" style="background: var(--aqi-very-unhealthy);"></span>
+                Rất xấu
+              </div>
+              <div class="legend-item" data-level="Nguy hại">
+                <span class="legend-swatch" style="background: var(--aqi-hazardous);"></span>
+                Nguy hại
+              </div>
+            </div>
+
+            <div class="output-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span id="classificationNote">Phân loại trực tiếp từ nhánh Classification — không tự suy ra từ chỉ số AQI.</span>
+            </div>
+          </div>
+
+          <!-- Meta & Xem cấu trúc JSON kết nối API Python -->
+          <div class="result-meta" id="resultMeta">
+            <span id="metaModel">Mô hình trả về: —</span>
+            <span id="metaTime">Cập nhật: —</span>
+          </div>
+
+          <details class="api-inspector">
+            <summary>Xem cấu trúc JSON kết nối API Python (Request / Response)</summary>
+            <pre class="json-block" id="jsonInspector">{
+  "huong_dan": "Nhấn Dự đoán để xem payload gửi lên và phản hồi JSON mẫu từ API Python."
+}</pre>
+          </details>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      Prototype giao diện dự đoán chất lượng không khí TP.HCM • Sẵn sàng kết nối FastAPI / Flask Python thông qua <code>API_CONFIG</code> trong mã nguồn.
+    </footer>
+  </div>
+
+  <!-- Toast thông báo gọn -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- APP_JS -->
+</body>
+</html>
