@@ -1,6 +1,6 @@
 KẾT QUẢ MULTI-TASK RANDOM FOREST (PHÂN LOẠI + HỒI QUY)
 ============================================================
-Siêu tham số: {'n_estimators': 100, 'max_depth': 12, 'max_features': 10, 'alpha': 0.5} (train 74.98s)
+Siêu tham số: {'n_estimators': 100, 'max_depth': 12, 'max_features': 10} (train 90.64s)
 
 PHÂN LOẠI:
   Train: Acc=1.0000 | Macro-P=1.0000 | Macro-R=1.0000 | Macro-F1=1.0000
