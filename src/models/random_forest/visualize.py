@@ -88,43 +88,42 @@ def plot_feature_importance(imp_cls, imp_reg, save_path):
     plt.close()
 
 
-def save_plots(rf_cls, rf_reg):
-    """Vẽ đầy đủ biểu đồ cho cả 3 tập train, val, test vào results/random_forest/charts/."""
+def save_multitask_plots(rf_mt):
+    """Vẽ đầy đủ biểu đồ cho mô hình Multi-task Random Forest vào results/random_forest/charts/."""
     os.makedirs(CHARTS_DIR, exist_ok=True)
     split_labels = {"train": "Train", "val": "Validation", "test": "Test"}
 
     for split in SPLITS:
         X, y_cls, y_reg = load_split(split)
         label = split_labels[split]
+        pred_cls, pred_reg = rf_mt.predict(X)
 
         plot_confusion_matrix(
             y_cls,
-            rf_cls.predict(X),
+            pred_cls,
             label,
             os.path.join(CHARTS_DIR, f"confusion_matrix_{split}.png"),
         )
         plot_regression_scatter(
             y_reg,
-            rf_reg.predict(X),
+            pred_reg,
             label,
             os.path.join(CHARTS_DIR, f"regression_actual_vs_pred_{split}.png"),
         )
 
     plot_feature_importance(
-        rf_cls.feature_importances_,
-        rf_reg.feature_importances_,
+        rf_mt.feature_importances_,
+        rf_mt.feature_importances_,
         os.path.join(CHARTS_DIR, "feature_importance.png"),
     )
 
 
 def main():
-    """Chạy độc lập: nạp 2 mô hình đã lưu rồi vẽ toàn bộ biểu đồ vào charts/."""
-    with open(os.path.join(MODEL_DIR, "rf_classifier.pkl"), "rb") as f:
-        rf_cls = pickle.load(f)
-    with open(os.path.join(MODEL_DIR, "rf_regressor.pkl"), "rb") as f:
-        rf_reg = pickle.load(f)
+    """Chạy độc lập: nạp mô hình Multi-task đã lưu rồi vẽ toàn bộ biểu đồ vào charts/."""
+    with open(os.path.join(MODEL_DIR, "rf_multitask.pkl"), "rb") as f:
+        rf_mt = pickle.load(f)
 
-    save_plots(rf_cls, rf_reg)
+    save_multitask_plots(rf_mt)
     print(f"Đã vẽ xong 7 biểu đồ tại {CHARTS_DIR}/")
 
 

@@ -1,7 +1,6 @@
 import time
 import numpy as np
 
-from app.model_loader import load_scaler
 from src.models.decision_tree.common import FEATURES
 from src.models.random_forest.metrics import CLASS_NAMES
 
@@ -11,8 +10,6 @@ MODEL_NAMES = {
     "random_forest": "Random Forest",
     "knn": "K-Nearest Neighbors"
 }
-
-SCALER_PARAMS = load_scaler()
 
 
 def prepare_input(features):
@@ -36,56 +33,24 @@ def prepare_input(features):
     return X
 
 
-def normalize_input(X):
-    X_scaled = X.copy()
-
-    for i, name in enumerate(FEATURES):
-
-        if name == "is_event_anomaly":
-            continue
-
-        params = SCALER_PARAMS[name]
-
-        c_min = params["min"]
-        c_max = params["max"]
-
-        denom = c_max - c_min if c_max != c_min else 1.0
-
-        X_scaled[:, i] = (
-            X_scaled[:, i] - c_min
-        ) / denom
-
-    return X_scaled
-
-
 def predict_air_quality(models, model_name, features):
     if model_name not in models:
         raise ValueError("Mô hình chưa sẵn sàng")
 
     X = prepare_input(features)
 
-    classifier = models[model_name]["classification"]
-    regressor = models[model_name]["regression"]
-
     start = time.perf_counter()
 
     if model_name == "decision_tree":
+        classifier = models[model_name]["classification"]
+        regressor = models[model_name]["regression"]
         aqi = float(regressor.predict(X, max_depth=15)[0])
         category = str(classifier.predict(X, max_depth=5)[0])
 
     elif model_name == "random_forest":
-        aqi = float(regressor.predict(X)[0])
-
-        class_id = int(classifier.predict(X)[0])
-        category = CLASS_NAMES[class_id]
-
-    elif model_name == "knn":
-        X_scaled = normalize_input(X)
-
-        aqi = float(regressor.predict(X_scaled)[0])
-
-        class_id = int(classifier.predict(X_scaled)[0])
-        category = CLASS_NAMES[class_id]
+        pred_cls, pred_reg = models[model_name]["multitask"].predict(X)
+        aqi = float(pred_reg[0])
+        category = CLASS_NAMES[int(pred_cls[0])]
 
     else:
         raise ValueError("Thuật toán chưa được hỗ trợ")
