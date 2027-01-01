@@ -292,7 +292,7 @@ function getFeatures() {
     return features;
 }
 
-/* ================= HIỂN THỊ 2 ĐẦU RA ĐỘC LẬP ================= */
+/* ================= HIỂN THỊ KẾT QUẢ ĐA NHIỆM ================= */
 
 function renderResults(payload, result) {
     /* 1. Nhánh Regression — chỉ đọc result.regression.aqi */
@@ -300,8 +300,7 @@ function renderResults(payload, result) {
 
     setNeedle(aqi);
 
-    $("aqiValue").textContent =
-        Number.isInteger(aqi) ? aqi : aqi.toFixed(2);
+    $("aqiValue").textContent = Math.round(aqi);
 
     if (aqi < 0 || aqi > 500) {
         $("aqiClampWarning").textContent =
@@ -481,7 +480,7 @@ async function initialize() {
             const knnCard = document.querySelector('[data-algo="knn"]');
 
             knnCard.querySelector(".algo-desc").textContent =
-                "Chưa có mô hình huấn luyện.";
+                "Chưa có mô hình KNN đa nhiệm.";
         }
 
         if (available.length > 0) {
@@ -503,7 +502,6 @@ async function initialize() {
 buildGauge();
 resetResults();
 
-$("demoBanner").style.display = "none";
 $("modeBadge").textContent = "Đang nạp mô hình...";
 
 document.querySelector(".app-footer").textContent =

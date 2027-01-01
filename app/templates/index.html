@@ -26,7 +26,7 @@
         </div>
         <div class="brand-text">
           <h1>Dự đoán Chất lượng Không khí TP.HCM</h1>
-          <p>Giao diện tương tác với các mô hình Machine Learning (Regression & Classification) đã huấn luyện bằng Python</p>
+          <p>Giao diện tương tác với các mô hình Multi-task Learning (Regression & Classification) đã huấn luyện bằng Python</p>
         </div>
       </div>
 
@@ -38,9 +38,9 @@
           </svg>
           TP. Hồ Chí Minh
         </span>
-        <span class="pill pill-mode-demo" id="modeBadge">
+        <span class="pill pill-mode-live" id="modeBadge">
           <span class="pill-dot"></span>
-          Prototype • Dữ liệu Demo
+          Đang nạp mô hình...
         </span>
       </div>
     </header>
@@ -103,7 +103,7 @@
               </div>
               <div class="algo-body">
                 <div class="algo-name">Random Forest</div>
-                <div class="algo-desc">Kết hợp dự đoán từ nhiều cây quyết định độc lập để tăng độ ổn định.</div>
+                <div class="algo-desc">Kết hợp nhiều cây quyết định đa nhiệm để dự đoán AQI và Category.</div>
               </div>
               <span class="algo-mobile-radio" aria-hidden="true"></span>
             </label>
@@ -124,7 +124,7 @@
               </div>
               <div class="algo-body">
                 <div class="algo-name">Decision Tree</div>
-                <div class="algo-desc">Phân nhánh theo các ngưỡng điều kiện trực quan và dễ diễn giải.</div>
+                <div class="algo-desc">Sử dụng cây quyết định chung để thực hiện đồng thời hồi quy và phân loại.</div>
               </div>
               <span class="algo-mobile-radio" aria-hidden="true"></span>
             </label>
@@ -348,7 +348,7 @@
         </section>
       </div>
 
-      <!-- CỘT PHẢI: HIỂN THỊ 2 KẾT QUẢ ĐỘC LẬP -->
+      <!-- CỘT PHẢI: HIỂN THỊ KẾT QUẢ ĐA NHIỆM -->
       <aside class="column-right" id="resultPanel" aria-label="Kết quả dự đoán chất lượng không khí">
         <div class="card result-card">
           <div class="card-header" style="margin-bottom:0;">
@@ -357,7 +357,7 @@
                 <span class="step-badge">3</span>
                 Kết quả dự đoán
               </h2>
-              <p class="section-subtitle">Hiển thị song song 2 đầu ra độc lập: Regression & Classification</p>
+              <p class="section-subtitle">Dự đoán đồng thời chỉ số AQI và phân loại chất lượng không khí</p>
             </div>
           </div>
 
@@ -370,18 +370,6 @@
             <div class="status-badge" id="statusBadge" aria-live="polite">
               <span class="status-dot"></span>
               <span id="statusText">Chờ nhập liệu</span>
-            </div>
-          </div>
-
-          <!-- Thông báo minh bạch chế độ demo -->
-          <div class="demo-banner" id="demoBanner">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-            <div>
-              <strong>Ghi chú Demo (Prototype):</strong> Kết quả bên dưới sử dụng dữ liệu mẫu cố định để mô phỏng API Python (không tính toán hay huấn luyện mô hình bằng JavaScript). Hai đầu ra Regression và Classification hoàn toàn tách biệt.
             </div>
           </div>
 
@@ -433,11 +421,11 @@
                 <path d="M3 3v18h18"></path>
                 <path d="m19 9-5 5-4-4-3 3"></path>
               </svg>
-              <span id="regressionNote">Đầu ra độc lập từ nhánh mô hình Regression.</span>
+              <span id="regressionNote">Chỉ số AQI được dự đoán từ mô hình đa nhiệm.</span>
             </div>
           </div>
 
-          <!-- KẾT QUẢ 2: CLASSIFICATION (6 MỨC PHÂN LOẠI MÀU ĐỘC LẬP) -->
+          <!-- KẾT QUẢ 2: CLASSIFICATION (6 MỨC PHÂN LOẠI) -->
           <div class="output-box" id="classificationBox">
             <div class="output-box-header">
               <span class="output-title">Mức độ chất lượng không khí</span>
@@ -498,7 +486,7 @@
                 <rect x="14" y="14" width="7" height="7" rx="1"></rect>
                 <rect x="3" y="14" width="7" height="7" rx="1"></rect>
               </svg>
-              <span id="classificationNote">Phân loại trực tiếp từ nhánh Classification — không tự suy ra từ chỉ số AQI.</span>
+              <span id="classificationNote">Nhãn chất lượng không khí được dự đoán trực tiếp từ mô hình đa nhiệm.</span>
             </div>
           </div>
 
@@ -511,7 +499,7 @@
           <details class="api-inspector">
             <summary>Xem cấu trúc JSON kết nối API Python (Request / Response)</summary>
             <pre class="json-block" id="jsonInspector">{
-  "huong_dan": "Nhấn Dự đoán để xem payload gửi lên và phản hồi JSON mẫu từ API Python."
+  "huong_dan": "Nhấn Dự đoán để xem payload gửi lên và phản hồi JSON từ Python."
 }</pre>
           </details>
         </div>
@@ -519,7 +507,7 @@
     </main>
 
     <footer class="app-footer">
-      Prototype giao diện dự đoán chất lượng không khí TP.HCM • Sẵn sàng kết nối FastAPI / Flask Python thông qua <code>API_CONFIG</code> trong mã nguồn.
+      Đồ án Multi-task Learning — Dự đoán chất lượng không khí TP.HCM
     </footer>
   </div>
 
