@@ -1,6 +1,0 @@
-{
-    "task": "regression",
-    "criterion": "Val_MSE",
-    "best_depth": 15,
-    "best_score": 4.418626574136938
-}

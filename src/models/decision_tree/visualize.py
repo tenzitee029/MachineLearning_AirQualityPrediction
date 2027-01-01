@@ -1,455 +1,122 @@
-import json
-import numpy as np
-import pandas as pd
+"""
+Module vẽ biểu đồ đánh giá cho Multi-task Decision Tree và lưu vào results/decision_tree/charts/:
+  - confusion_matrix_train.png / _val.png / _test.png
+  - regression_actual_vs_pred_train.png / _val.png / _test.png
+  - feature_importance.png
+
+Có thể được gọi từ notebook hoặc chạy độc lập sau khi đã train xong:
+    python src/models/decision_tree/visualize.py
+"""
+
+import os
+import pickle
+import sys
+
 import matplotlib.pyplot as plt
+import numpy as np
 
-from src.models.decision_tree.common import ROOT
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
-BASE = ROOT / "results" / "decision_tree"
+from src.models.decision_tree.metrics import (
+    CLASS_NAMES,
+    FEATURE_COLS,
+    MODEL_DIR,
+    RESULT_DIR,
+    build_confusion_matrix,
+    load_split,
+)
 
-CLS_BASE = BASE / "classification"
-REG_BASE = BASE / "regression"
-
-CLS_DEPTH = json.loads(
-    (CLS_BASE / "best_depth_unscaled.json").read_text(
-        encoding="utf-8"
-    )
-)["best_depth"]
-
-REG_DEPTH = json.loads(
-    (REG_BASE / "best_depth_unscaled.json").read_text(
-        encoding="utf-8"
-    )
-)["best_depth"]
-
-CLS = CLS_BASE / f"depth_{CLS_DEPTH}_unscaled"
-REG = REG_BASE / f"depth_{REG_DEPTH}_unscaled"
-
-OUTPUT = BASE / "charts_unscaled"
-
-OUTPUT.mkdir(parents=True, exist_ok=True)
-
-SPLITS = ["train", "val", "test"]
-
-NAMES = {
-    "train": "Train",
-    "val": "Validation",
-    "test": "Test"
-}
-
-COLORS = {
-    "train": "#2563EB",
-    "val": "#F59E0B",
-    "test": "#16A34A"
-}
+CHARTS_DIR = os.path.join(RESULT_DIR, "charts")
+SPLITS = ("train", "val", "test")
 
 
-def save_figure(fig, filename):
-    fig.tight_layout()
+def plot_confusion_matrix(y_true, y_pred, split_label, save_path):
+    cm = build_confusion_matrix(y_true, y_pred, len(CLASS_NAMES))
+    fig, ax = plt.subplots(figsize=(7, 6))
+    im = ax.imshow(cm, cmap="Blues")
+    ax.set_xticks(range(len(CLASS_NAMES)))
+    ax.set_yticks(range(len(CLASS_NAMES)))
+    ax.set_xticklabels(CLASS_NAMES, rotation=30, ha="right")
+    ax.set_yticklabels(CLASS_NAMES)
+    ax.set_xlabel("Nhãn dự đoán")
+    ax.set_ylabel("Nhãn thực tế")
+    ax.set_title(f"Ma trận nhầm lẫn - Decision Tree Phân loại ({split_label})")
+    for i in range(len(CLASS_NAMES)):
+        for j in range(len(CLASS_NAMES)):
+            color = "white" if cm[i, j] > cm.max() * 0.5 else "black"
+            ax.text(j, i, str(cm[i, j]), ha="center", va="center", color=color, fontweight="bold")
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=200)
+    plt.close()
 
-    fig.savefig(
-        OUTPUT / filename,
-        dpi=300,
-        bbox_inches="tight"
-    )
 
-    plt.close(fig)
-
-
-def classification_comparison():
-    df = pd.read_csv(
-        CLS / "metrics.csv"
-    ).set_index("Dataset")
-
-    metrics = [
-        "Accuracy",
-        "Precision_micro",
-        "Precision_macro",
-        "Precision_weighted",
-        "Recall_micro",
-        "Recall_macro",
-        "Recall_weighted",
-        "F1_micro",
-        "F1_macro",
-        "F1_weighted"
-    ]
-
-    x = np.arange(len(metrics))
-
-    fig, ax = plt.subplots(figsize=(13, 8))
-
-    width = 0.25
-
-    for i, split in enumerate(SPLITS):
-        ax.barh(
-            x + (i - 1) * width,
-            df.loc[split, metrics].astype(float),
-            height=width,
-            label=NAMES[split],
-            color=COLORS[split]
-        )
-
-    ax.set_yticks(x)
-    ax.set_yticklabels(metrics)
-    ax.invert_yaxis()
-
-    ax.set_xlim(0, 1.05)
-
-    ax.set_xlabel("Score")
-
-    ax.set_title(
-        f"Decision Tree Classification - Depth {CLS_DEPTH}"
-    )
-
+def plot_regression_scatter(y_true, y_pred, split_label, save_path):
+    fig, ax = plt.subplots(figsize=(7, 5.5))
+    ax.scatter(y_true, y_pred, alpha=0.35, s=14, color="#2563eb")
+    max_val = max(np.max(y_true), np.max(y_pred))
+    ax.plot([0, max_val], [0, max_val], "r--", linewidth=1.6, label="Đường lý tưởng (y = x)")
+    ax.set_xlabel("AQI thực tế")
+    ax.set_ylabel("AQI dự đoán")
+    ax.set_title(f"So sánh AQI thực tế và dự đoán - Decision Tree Hồi quy ({split_label})")
+    ax.grid(True, linestyle=":", alpha=0.6)
     ax.legend()
-    ax.grid(axis="x", alpha=0.2)
-
-    save_figure(
-        fig,
-        "01_classification_comparison.png"
-    )
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=200)
+    plt.close()
 
 
-def confusion_matrices():
-    fig, axes = plt.subplots(
-        1, 3, figsize=(18, 6)
-    )
+def plot_feature_importance(importances, save_path):
+    order = np.argsort(importances)
+    fig, ax = plt.subplots(figsize=(8, 5.2))
+    ax.barh([FEATURE_COLS[i] for i in order], importances[order], color="#16a34a")
+    ax.set_title("Độ quan trọng đặc trưng - Multi-task Decision Tree")
+    ax.set_xlabel("Importance")
+    ax.grid(axis="x", linestyle=":", alpha=0.6)
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=200)
+    plt.close()
 
-    for ax, split in zip(axes, SPLITS):
-        df = pd.read_csv(
-            CLS / f"confusion_matrix_{split}.csv",
-            index_col=0
+
+def save_multitask_plots(dt_mt):
+    """Vẽ đầy đủ biểu đồ cho mô hình Multi-task Decision Tree vào results/decision_tree/charts/."""
+    os.makedirs(CHARTS_DIR, exist_ok=True)
+    split_labels = {"train": "Train", "val": "Validation", "test": "Test"}
+
+    for split in SPLITS:
+        X, y_cls, y_reg = load_split(split)
+        label = split_labels[split]
+        pred_cls, pred_reg = dt_mt.predict(X)
+
+        plot_confusion_matrix(
+            y_cls,
+            pred_cls,
+            label,
+            os.path.join(CHARTS_DIR, f"confusion_matrix_{split}.png"),
+        )
+        plot_regression_scatter(
+            y_reg,
+            pred_reg,
+            label,
+            os.path.join(CHARTS_DIR, f"regression_actual_vs_pred_{split}.png"),
         )
 
-        matrix = df.to_numpy()
-
-        ax.imshow(matrix, cmap="Blues")
-
-        ax.set_xticks(range(len(df.columns)))
-        ax.set_yticks(range(len(df.index)))
-
-        ax.set_xticklabels(
-            df.columns,
-            rotation=45,
-            ha="right"
-        )
-
-        ax.set_yticklabels(df.index)
-
-        for i in range(matrix.shape[0]):
-            for j in range(matrix.shape[1]):
-                color = (
-                    "white"
-                    if matrix[i, j] > matrix.max() / 2
-                    else "black"
-                )
-
-                ax.text(
-                    j,
-                    i,
-                    matrix[i, j],
-                    ha="center",
-                    va="center",
-                    color=color
-                )
-
-        ax.set_title(NAMES[split])
-        ax.set_xlabel("Predicted")
-        ax.set_ylabel("Actual")
-
-    fig.suptitle("Decision Tree - Confusion Matrices")
-
-    save_figure(
-        fig,
-        "02_confusion_matrices.png"
+    plot_feature_importance(
+        dt_mt.feature_importances_,
+        os.path.join(CHARTS_DIR, "feature_importance.png"),
     )
 
 
-def regression_comparison():
-    df = pd.read_csv(
-        REG / "metrics.csv"
-    ).set_index("Dataset")
+def main():
+    """Chạy độc lập: nạp mô hình Multi-task đã lưu rồi vẽ toàn bộ biểu đồ vào charts/."""
+    with open(os.path.join(MODEL_DIR, "dt_multitask.pkl"), "rb") as f:
+        dt_mt = pickle.load(f)
 
-    metrics = [
-        "MAE",
-        "MSE",
-        "RMSE",
-        "R2"
-    ]
-
-    fig, axes = plt.subplots(
-        2, 2, figsize=(12, 8)
-    )
-
-    for ax, metric in zip(axes.flat, metrics):
-        values = [
-            df.loc[split, metric]
-            for split in SPLITS
-        ]
-
-        bars = ax.bar(
-            [NAMES[split] for split in SPLITS],
-            values,
-            color=[COLORS[split] for split in SPLITS]
-        )
-
-        ax.bar_label(
-            bars,
-            fmt="%.6f",
-            padding=3
-        )
-
-        if metric == "R2":
-            ax.set_ylim(
-                min(0, min(values)),
-                1.15
-            )
-
-        else:
-            ax.set_ylim(
-                0,
-                max(values) * 1.25 + 0.001
-            )
-
-        ax.set_title(metric)
-        ax.grid(axis="y", alpha=0.2)
-
-    fig.suptitle(
-        f"Decision Tree Regression - Depth {REG_DEPTH}"
-    )
-
-    save_figure(
-        fig,
-        "03_regression_comparison.png"
-    )
-
-
-def regression_predictions():
-    fig, axes = plt.subplots(
-        1, 3, figsize=(16, 5)
-    )
-
-    datasets = {
-        split: pd.read_csv(
-            REG / f"predictions_{split}.csv"
-        )
-        for split in SPLITS
-    }
-
-    minimum = min(
-        min(df["Actual"].min(), df["Predicted"].min())
-        for df in datasets.values()
-    )
-
-    maximum = max(
-        max(df["Actual"].max(), df["Predicted"].max())
-        for df in datasets.values()
-    )
-
-    for ax, split in zip(axes, SPLITS):
-        df = datasets[split]
-
-        actual = df["Actual"]
-        predicted = df["Predicted"]
-
-        ax.scatter(
-            actual,
-            predicted,
-            s=10,
-            alpha=0.4,
-            color=COLORS[split]
-        )
-
-        ax.plot(
-            [minimum, maximum],
-            [minimum, maximum],
-            "--",
-            color="red",
-            label="Perfect prediction"
-        )
-
-        ax.set_xlim(minimum, maximum)
-        ax.set_ylim(minimum, maximum)
-
-        ax.set_aspect("equal", adjustable="box")
-
-        ax.set_title(NAMES[split])
-        ax.set_xlabel("Actual AQI")
-        ax.set_ylabel("Predicted AQI")
-
-        ax.legend()
-        ax.grid(alpha=0.2)
-
-    fig.suptitle("Actual AQI vs Predicted AQI")
-
-    save_figure(
-        fig,
-        "04_regression_predictions.png"
-    )
-
-
-def classification_tuning():
-    df = pd.read_csv(
-        CLS_BASE / "tuning_unscaled.csv"
-    )
-
-    fig, axes = plt.subplots(
-        1, 2, figsize=(14, 5)
-    )
-
-    metrics = ["Accuracy", "F1_macro"]
-
-    for ax, metric in zip(axes, metrics):
-        ax.plot(
-            df["Depth"],
-            df[f"Train_{metric}"],
-            marker="o",
-            color=COLORS["train"],
-            label="Train"
-        )
-
-        ax.plot(
-            df["Depth"],
-            df[f"Val_{metric}"],
-            marker="s",
-            color=COLORS["val"],
-            label="Validation"
-        )
-
-        ax.axvline(
-            x=CLS_DEPTH,
-            color="green",
-            linestyle="--",
-            label=f"Best depth = {CLS_DEPTH}"
-        )
-
-        ax.set_xlabel("Max Depth")
-        ax.set_ylabel(metric)
-
-        ax.set_xticks(df["Depth"])
-
-        ax.set_title(metric)
-
-        ax.legend()
-        ax.grid(alpha=0.2)
-
-    fig.suptitle("Classification - Depth Tuning")
-
-    save_figure(
-        fig,
-        "05_classification_tuning.png"
-    )
-
-
-def regression_tuning():
-    df = pd.read_csv(
-        REG_BASE / "tuning_unscaled.csv"
-    )
-
-    fig, axes = plt.subplots(
-        2, 2, figsize=(13, 9)
-    )
-
-    metrics = [
-        "MAE",
-        "MSE",
-        "RMSE",
-        "R2"
-    ]
-
-    for ax, metric in zip(axes.flat, metrics):
-        ax.plot(
-            df["Depth"],
-            df[f"Train_{metric}"],
-            marker="o",
-            color=COLORS["train"],
-            label="Train"
-        )
-
-        ax.plot(
-            df["Depth"],
-            df[f"Val_{metric}"],
-            marker="s",
-            color=COLORS["val"],
-            label="Validation"
-        )
-
-        ax.axvline(
-            x=REG_DEPTH,
-            color="green",
-            linestyle="--",
-            label=f"Best depth = {REG_DEPTH}"
-        )
-
-        if metric != "R2":
-            values = df[
-                [f"Train_{metric}", f"Val_{metric}"]
-            ].to_numpy()
-
-            if np.all(values > 0):
-                ax.set_yscale("log")
-
-        ax.set_xlabel("Max Depth")
-        ax.set_ylabel(metric)
-
-        ax.set_xticks(df["Depth"])
-        ax.set_title(metric)
-
-        ax.legend()
-        ax.grid(alpha=0.2)
-
-    fig.suptitle("Regression - Depth Tuning")
-
-    save_figure(
-        fig,
-        "06_regression_tuning.png"
-    )
-
-
-def regression_errors():
-    df = pd.read_csv(
-        REG / "predictions_test.csv"
-    )
-
-    error = df["Actual"] - df["Predicted"]
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-
-    ax.hist(
-        error,
-        bins=40,
-        color="#2563EB",
-        edgecolor="white"
-    )
-
-    ax.axvline(
-        x=0,
-        color="red",
-        linestyle="--"
-    )
-
-    ax.set_title("Regression - Test Error Distribution")
-    ax.set_xlabel("Actual AQI - Predicted AQI")
-    ax.set_ylabel("Frequency")
-
-    ax.grid(axis="y", alpha=0.2)
-
-    save_figure(
-        fig,
-        "07_regression_errors.png"
-    )
+    save_multitask_plots(dt_mt)
+    print(f"Đã vẽ xong 7 biểu đồ tại {CHARTS_DIR}/")
 
 
 if __name__ == "__main__":
-    classification_comparison()
-    confusion_matrices()
-    regression_comparison()
-    regression_predictions()
-    classification_tuning()
-    regression_tuning()
-    regression_errors()
-
-    print("Visualization completed!")
-    print(f"Classification depth: {CLS_DEPTH}")
-    print(f"Regression depth: {REG_DEPTH}")
-    print(f"Charts saved at: {OUTPUT}")
+    main()

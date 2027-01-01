@@ -1,7 +1,7 @@
 import time
 import numpy as np
 
-from src.models.decision_tree.common import FEATURES
+from src.models.decision_tree.metrics import FEATURE_COLS as FEATURES
 from src.models.random_forest.metrics import CLASS_NAMES
 
 
@@ -42,10 +42,9 @@ def predict_air_quality(models, model_name, features):
     start = time.perf_counter()
 
     if model_name == "decision_tree":
-        classifier = models[model_name]["classification"]
-        regressor = models[model_name]["regression"]
-        aqi = float(regressor.predict(X, max_depth=15)[0])
-        category = str(classifier.predict(X, max_depth=5)[0])
+        pred_cls, pred_reg = models[model_name]["multitask"].predict(X)
+        aqi = float(pred_reg[0])
+        category = CLASS_NAMES[int(pred_cls[0])]
 
     elif model_name == "random_forest":
         pred_cls, pred_reg = models[model_name]["multitask"].predict(X)

@@ -1,3 +1,0 @@
-Root: pm2_5 <= 25.00500000 (Gini=0.572504, n=13790)
-    True: prediction=Tốt (Gini=0.005159, n=8506)
-    False: prediction=Trung bình (Gini=0.670362, n=5284)

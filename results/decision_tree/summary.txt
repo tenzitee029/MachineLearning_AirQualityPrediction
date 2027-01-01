@@ -1,0 +1,20 @@
+KẾT QUẢ MULTI-TASK DECISION TREE (PHÂN LOẠI + HỒI QUY)
+============================================================
+Siêu tham số: {'max_depth': 10, 'min_samples_split': 2, 'min_samples_leaf': 1} (train 0.61s | độ sâu=10 | số lá=457)
+
+PHÂN LOẠI:
+  Train: Acc=1.0000 | Macro-P=1.0000 | Macro-R=1.0000 | Macro-F1=1.0000
+  Val  : Acc=0.9990 | Macro-P=0.9985 | Macro-R=0.9970 | Macro-F1=0.9977
+  Test : Acc=0.9993 | Macro-P=0.9992 | Macro-R=0.9978 | Macro-F1=0.9985
+
+HỒI QUY:
+  Train: MAE=0.221 | RMSE=0.455 | R2=0.9999
+  Val  : MAE=0.362 | RMSE=1.892 | R2=0.9990
+  Test : MAE=0.284 | RMSE=0.766 | R2=0.9998
+
+THỬ NGHIỆM DỰ ĐOÁN 5 MẪU ĐẦU TIÊN TRONG TẬP TEST:
+  Mẫu 1: AQI thực=131 | AQI đoán=131.00 | Nhãn thực=Kém        | Nhãn đoán=Kém
+  Mẫu 2: AQI thực=149 | AQI đoán=149.00 | Nhãn thực=Kém        | Nhãn đoán=Kém
+  Mẫu 3: AQI thực=124 | AQI đoán=123.41 | Nhãn thực=Kém        | Nhãn đoán=Kém
+  Mẫu 4: AQI thực=130 | AQI đoán=130.00 | Nhãn thực=Kém        | Nhãn đoán=Kém
+  Mẫu 5: AQI thực=125 | AQI đoán=125.00 | Nhãn thực=Kém        | Nhãn đoán=Kém

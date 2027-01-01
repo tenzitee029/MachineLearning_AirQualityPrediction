@@ -7,8 +7,7 @@ MODEL_DIR = ROOT / "saved_models"
 
 MODEL_PATHS = {
     "decision_tree": {
-        "classification": MODEL_DIR / "decision_tree/classification/decision_tree_classifier.pkl",
-        "regression": MODEL_DIR / "decision_tree/regression/decision_tree_regressor.pkl"
+        "multitask": MODEL_DIR / "decision_tree/dt_multitask.pkl"
     },
     "random_forest": {
         "multitask": MODEL_DIR / "random_forest/rf_multitask.pkl"
