@@ -1,17 +1,15 @@
 """
-Module vẽ biểu đồ đánh giá cho KNN và lưu vào results/knn/charts/:
+Module vẽ biểu đồ đánh giá cho Multi-task KNN và lưu vào results/knn/charts/:
   - confusion_matrix_train.png / _val.png / _test.png
   - regression_actual_vs_pred_train.png / _val.png / _test.png
+  - feature_weights.png
   - tuning_k.png
 
-Cách chạy từ thư mục gốc dự án:
+Có thể được gọi từ notebook hoặc chạy độc lập sau khi đã train xong:
     python -m src.models.knn.visualize
 """
 
-import json
-
-import matplotlib
-matplotlib.use("Agg")
+import pickle
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,9 +17,11 @@ import pandas as pd
 
 from src.models.knn.metrics import (
     CLASS_NAMES,
-    LABEL_TO_ID,
+    FEATURE_COLS,
+    MODEL_DIR,
     RESULT_DIR,
-    build_confusion_matrix
+    build_confusion_matrix,
+    load_split,
 )
 
 
@@ -33,11 +33,7 @@ SPLITS = ("train", "val", "test")
 def plot_confusion_matrix(y_true, y_pred, split_label, save_path):
     """Vẽ ma trận nhầm lẫn của bài toán phân loại."""
 
-    cm = build_confusion_matrix(
-        y_true,
-        y_pred,
-        len(CLASS_NAMES)
-    )
+    cm = build_confusion_matrix(y_true, y_pred, len(CLASS_NAMES))
 
     fig, ax = plt.subplots(figsize=(7, 6))
 
@@ -46,50 +42,31 @@ def plot_confusion_matrix(y_true, y_pred, split_label, save_path):
     ax.set_xticks(range(len(CLASS_NAMES)))
     ax.set_yticks(range(len(CLASS_NAMES)))
 
-    ax.set_xticklabels(
-        CLASS_NAMES,
-        rotation=30,
-        ha="right"
-    )
-
+    ax.set_xticklabels(CLASS_NAMES, rotation=30, ha="right")
     ax.set_yticklabels(CLASS_NAMES)
 
     ax.set_xlabel("Nhãn dự đoán")
     ax.set_ylabel("Nhãn thực tế")
 
-    ax.set_title(
-        f"Ma trận nhầm lẫn - KNN Phân loại ({split_label})"
-    )
+    ax.set_title(f"Ma trận nhầm lẫn - Multi-task KNN ({split_label})")
 
     for i in range(len(CLASS_NAMES)):
         for j in range(len(CLASS_NAMES)):
-
-            color = (
-                "white"
-                if cm[i, j] > cm.max() * 0.5
-                else "black"
-            )
+            color = "white" if cm[i, j] > cm.max() * 0.5 else "black"
 
             ax.text(
-                j,
-                i,
-                str(cm[i, j]),
+                j, i, str(cm[i, j]),
                 ha="center",
                 va="center",
                 color=color,
                 fontweight="bold"
             )
 
-    fig.colorbar(
-        im,
-        ax=ax,
-        fraction=0.046,
-        pad=0.04
-    )
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 
     plt.tight_layout()
     plt.savefig(save_path, dpi=200)
-    plt.close()
+    plt.close(fig)
 
 
 def plot_regression_scatter(y_true, y_pred, split_label, save_path):
@@ -98,17 +75,13 @@ def plot_regression_scatter(y_true, y_pred, split_label, save_path):
     fig, ax = plt.subplots(figsize=(7, 5.5))
 
     ax.scatter(
-        y_true,
-        y_pred,
+        y_true, y_pred,
         alpha=0.35,
         s=14,
         color="#2563eb"
     )
 
-    max_val = max(
-        np.max(y_true),
-        np.max(y_pred)
-    )
+    max_val = max(np.max(y_true), np.max(y_pred))
 
     ax.plot(
         [0, max_val],
@@ -122,102 +95,106 @@ def plot_regression_scatter(y_true, y_pred, split_label, save_path):
     ax.set_ylabel("AQI dự đoán")
 
     ax.set_title(
-        f"So sánh AQI thực tế và dự đoán - KNN Hồi quy ({split_label})"
+        f"So sánh AQI thực tế và dự đoán - Multi-task KNN ({split_label})"
     )
 
     ax.grid(True, linestyle=":", alpha=0.6)
-
     ax.legend()
 
     plt.tight_layout()
     plt.savefig(save_path, dpi=200)
-    plt.close()
+    plt.close(fig)
 
 
-def plot_tuning(save_path):
-    """Vẽ kết quả dò tham số K trên tập Validation."""
+def plot_feature_weights(weights, save_path):
+    """Vẽ trọng số đặc trưng đã tối ưu cho cả hai nhiệm vụ."""
 
-    df = pd.read_csv(RESULT_DIR / "tuning.csv")
+    weights = np.asarray(weights)
 
-    cls = df[
-        df["task"] == "classification"
-    ].sort_values("value")
+    order = np.argsort(weights)
 
-    reg = df[
-        df["task"] == "regression"
-    ].sort_values("value")
+    fig, ax = plt.subplots(figsize=(8, 5.2))
 
-    with open(
-        RESULT_DIR / "best_params.json",
-        "r",
-        encoding="utf-8"
-    ) as file:
-        best_params = json.load(file)
-
-    best_k_cls = best_params["classification"]["k"]
-
-    best_k_reg = best_params["regression"]["k"]
-
-    fig, axes = plt.subplots(
-        1,
-        2,
-        figsize=(12, 5.2)
+    ax.barh(
+        [FEATURE_COLS[i] for i in order],
+        weights[order],
+        color="#16a34a"
     )
 
-    # Biểu đồ Classification
-    axes[0].plot(
-        cls["value"],
-        cls["Macro-F1"],
-        marker="o",
-        color="#2563eb"
-    )
-
-    axes[0].axvline(
-        best_k_cls,
-        color="red",
+    ax.axvline(
+        1.0,
+        color="gray",
         linestyle="--",
-        label=f"Best K = {best_k_cls}"
+        label="Trọng số ban đầu"
     )
 
-    axes[0].set_title("Dò K - Classification")
-    axes[0].set_xlabel("Số láng giềng K")
-    axes[0].set_ylabel("Validation Macro F1")
-    axes[0].grid(True, linestyle=":", alpha=0.6)
-    axes[0].legend()
-
-    # Biểu đồ Regression
-    axes[1].plot(
-        reg["value"],
-        reg["RMSE"],
-        marker="o",
-        color="#ea580c"
-    )
-
-    axes[1].axvline(
-        best_k_reg,
-        color="red",
-        linestyle="--",
-        label=f"Best K = {best_k_reg}"
-    )
-
-    axes[1].set_title("Dò K - Regression")
-    axes[1].set_xlabel("Số láng giềng K")
-    axes[1].set_ylabel("Validation RMSE")
-    axes[1].grid(True, linestyle=":", alpha=0.6)
-    axes[1].legend()
+    ax.set_title("Trọng số đặc trưng - Multi-task KNN")
+    ax.set_xlabel("Feature Weight")
+    ax.grid(axis="x", linestyle=":", alpha=0.6)
+    ax.legend()
 
     plt.tight_layout()
     plt.savefig(save_path, dpi=200)
-    plt.close()
+    plt.close(fig)
 
 
-def save_plots():
-    """Vẽ đầy đủ biểu đồ cho cả ba tập Train, Validation và Test."""
+def plot_tuning(best_k, save_path):
+    """So sánh kết quả dò K trước và sau tối ưu trọng số."""
 
-    CHARTS_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    df = pd.read_csv(RESULT_DIR / "tuning.csv")
+
+    initial = df[df["stage"] == "initial_k"].sort_values("k")
+    final = df[df["stage"] == "final_k"].sort_values("k")
+
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+
+    metrics = [
+        ("Macro-F1", "Validation Macro-F1"),
+        ("RMSE", "Validation RMSE"),
+        ("joint_score", "Validation Joint Score")
+    ]
+
+    for ax, (metric, title) in zip(axes, metrics):
+
+        ax.plot(
+            initial["k"],
+            initial[metric],
+            marker="o",
+            color="#64748b",
+            label="Trước tối ưu trọng số"
+        )
+
+        ax.plot(
+            final["k"],
+            final[metric],
+            marker="o",
+            color="#2563eb",
+            label="Sau tối ưu trọng số"
+        )
+
+        ax.axvline(
+            best_k,
+            color="red",
+            linestyle="--",
+            label=f"Best K = {best_k}"
+        )
+
+        ax.set_title(title)
+        ax.set_xlabel("Số láng giềng K")
+        ax.set_ylabel(title)
+
+        ax.grid(True, linestyle=":", alpha=0.6)
+        ax.legend(fontsize=8)
+
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=200)
+    plt.close(fig)
+
+
+def save_multitask_plots(knn_mt, splits_data=None):
+    """Vẽ và lưu toàn bộ biểu đồ đánh giá Multi-task KNN."""
+
+    CHARTS_DIR.mkdir(parents=True, exist_ok=True)
 
     split_labels = {
         "train": "Train",
@@ -227,54 +204,48 @@ def save_plots():
 
     for split in SPLITS:
 
-        # Đọc kết quả dự đoán đã lưu từ train.py
-        df = pd.read_csv(
-            RESULT_DIR / f"predictions_{split}.csv"
-        )
-
-        y_true_cls = df["category_actual"].map(
-            LABEL_TO_ID
-        ).to_numpy(dtype=np.int64)
-
-        y_pred_cls = df["category_predicted"].map(
-            LABEL_TO_ID
-        ).to_numpy(dtype=np.int64)
-
-        y_true_reg = df["aqi_actual"].to_numpy(
-            dtype=np.float64
-        )
-
-        y_pred_reg = df["aqi_predicted"].to_numpy(
-            dtype=np.float64
-        )
+        if splits_data is None:
+            X, y_cls, y_reg = load_split(split)
+            pred_cls, pred_reg = knn_mt.predict(X)
+        else:
+            y_cls, pred_cls, y_reg, pred_reg = splits_data[split]
 
         label = split_labels[split]
 
         plot_confusion_matrix(
-            y_true_cls,
-            y_pred_cls,
+            y_cls,
+            pred_cls,
             label,
             CHARTS_DIR / f"confusion_matrix_{split}.png"
         )
 
         plot_regression_scatter(
-            y_true_reg,
-            y_pred_reg,
+            y_reg,
+            pred_reg,
             label,
             CHARTS_DIR / f"regression_actual_vs_pred_{split}.png"
         )
 
+    plot_feature_weights(
+        knn_mt.feature_weights,
+        CHARTS_DIR / "feature_weights.png"
+    )
+
     plot_tuning(
+        knn_mt.k,
         CHARTS_DIR / "tuning_k.png"
     )
 
 
 def main():
-    save_plots()
+    """Nạp mô hình Multi-task đã lưu và vẽ biểu đồ."""
 
-    print(
-        f"Đã vẽ xong 7 biểu đồ tại {CHARTS_DIR}/"
-    )
+    with open(MODEL_DIR / "knn_multitask.pkl", "rb") as f:
+        knn_mt = pickle.load(f)
+
+    save_multitask_plots(knn_mt)
+
+    print(f"Đã vẽ xong 8 biểu đồ tại {CHARTS_DIR}/")
 
 
 if __name__ == "__main__":

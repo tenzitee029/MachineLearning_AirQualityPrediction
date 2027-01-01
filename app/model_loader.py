@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 MODEL_DIR = ROOT / "saved_models"
+SCALER_PATH = MODEL_DIR / "scaler_params.pkl"
 
 MODEL_PATHS = {
     "decision_tree": {
@@ -11,6 +12,9 @@ MODEL_PATHS = {
     },
     "random_forest": {
         "multitask": MODEL_DIR / "random_forest/rf_multitask.pkl"
+    },
+    "knn": {
+        "multitask": MODEL_DIR / "knn/knn_multitask.pkl"
     }
 }
 
@@ -18,6 +22,10 @@ MODEL_PATHS = {
 def load_model(model_path):
     with open(model_path, "rb") as file:
         return pickle.load(file)
+
+
+def load_scaler():
+    return load_model(SCALER_PATH)
 
 
 def load_models():

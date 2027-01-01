@@ -2,7 +2,7 @@ import numpy as np
 
 
 # ==============================================================================
-# CÁC HÀM TOÁN HỌC CƠ BẢN (KHỚP BÀI GIẢI TAY)
+# CÁC HÀM TOÁN HỌC CƠ BẢN
 # ==============================================================================
 
 def compute_manhattan(X, x):
@@ -11,41 +11,80 @@ def compute_manhattan(X, x):
 
 
 # ==============================================================================
-# LỚP CƠ SỞ DÙNG CHUNG CHO KNN
+# KNN ĐA NHIỆM (MULTI-TASK)
 # ==============================================================================
 
-class KNNBase:
-    def __init__(self, k=3):
+class MultiTaskKNNScratch:
+    """
+    KNN đa nhiệm sử dụng chung K láng giềng và trọng số đặc trưng
+    để thực hiện đồng thời Phân loại (category) và Hồi quy (aqi).
+
+    Trọng số đặc trưng được tối ưu dựa trên kết quả của cả hai
+    nhiệm vụ trên tập Validation.
+    """
+
+    def __init__(self, k=3, feature_weights=None):
         if not isinstance(k, int) or k < 1:
             raise ValueError("K phải là số nguyên dương")
 
         self.k = k
+        self.feature_weights = feature_weights
         self.X_train = None
-        self.y_train = None
+        self.X_train_weighted = None
+        self.y_train_cls = None
+        self.y_train_reg = None
+        self.num_classes = 0
 
-    def fit(self, X, y):
-        """KNN lưu tập Train để sử dụng khi dự đoán."""
+    def fit(self, X, y_cls, y_reg, num_classes):
         X = np.asarray(X, dtype=np.float64)
-        y = np.asarray(y)
+        y_cls = np.asarray(y_cls)
+        y_reg = np.asarray(y_reg, dtype=np.float64)
 
-        if X.ndim != 2 or y.ndim != 1:
+        if X.ndim != 2 or y_cls.ndim != 1 or y_reg.ndim != 1:
             raise ValueError("Dữ liệu đầu vào không hợp lệ")
 
-        if len(X) != len(y):
-            raise ValueError("Số mẫu X và y không bằng nhau")
+        if len(X) != len(y_cls) or len(X) != len(y_reg):
+            raise ValueError("Số mẫu và số nhãn không bằng nhau")
 
         if self.k > len(X):
             raise ValueError("K không được lớn hơn số mẫu Train")
 
-        if not np.isfinite(X).all():
-            raise ValueError("X chứa giá trị không hợp lệ")
+        if not np.isfinite(X).all() or not np.isfinite(y_reg).all():
+            raise ValueError("Dữ liệu chứa giá trị không hợp lệ")
 
+        if not np.issubdtype(y_cls.dtype, np.integer):
+            raise ValueError("Nhãn phân loại phải là số nguyên")
+
+        if num_classes < 1 or np.any(y_cls < 0) or np.any(y_cls >= num_classes):
+            raise ValueError("Nhãn phân loại không hợp lệ")
+
+        if self.feature_weights is None:
+            weights = np.ones(X.shape[1], dtype=np.float64)
+        else:
+            weights = np.asarray(self.feature_weights, dtype=np.float64)
+
+        if (
+            weights.shape != (X.shape[1],)
+            or not np.isfinite(weights).all()
+            or np.any(weights <= 0)
+        ):
+            raise ValueError("Trọng số đặc trưng không hợp lệ")
+
+        self.feature_weights = weights.copy()
         self.X_train = X
-        self.y_train = y
+
+        # Nhân trọng số trước để tính Manhattan có trọng số nhanh hơn.
+        self.X_train_weighted = X * self.feature_weights
+
+        # Lưu đồng thời nhãn phân loại và giá trị hồi quy.
+        self.y_train_cls = y_cls.astype(np.int64)
+        self.y_train_reg = y_reg
+        self.num_classes = num_classes
 
         return self
 
     def kneighbors(self, X, n_neighbors=None):
+        """Tìm tập láng giềng dùng chung cho cả hai nhiệm vụ."""
         if self.X_train is None:
             raise ValueError("Mô hình chưa được huấn luyện")
 
@@ -65,97 +104,41 @@ class KNNBase:
         neighbors = np.empty((len(X), k), dtype=np.int64)
 
         for i, x in enumerate(X):
-            # Bước 1: Tính khoảng cách Manhattan
-            distances = compute_manhattan(self.X_train, x)
+            # 1. Tính khoảng cách Manhattan có trọng số.
+            distances = compute_manhattan(
+                self.X_train_weighted,
+                x * self.feature_weights
+            )
 
-            # Bước 2: Sắp xếp khoảng cách tăng dần
-            sorted_indices = np.argsort(distances, kind="stable")
-
-            # Bước 3: Chọn K láng giềng gần nhất
-            neighbors[i] = sorted_indices[:k]
+            # 2. Sắp xếp khoảng cách và chọn K láng giềng gần nhất.
+            indices = np.argsort(distances, kind="stable")
+            neighbors[i] = indices[:k]
 
         return neighbors
 
-
-# ==============================================================================
-# 1. KNN PHÂN LOẠI (CLASSIFICATION)
-# ==============================================================================
-
-class KNNClassifierScratch(KNNBase):
-    def __init__(self, k=3):
-        super().__init__(k)
-        self.num_classes = 0
-
-    def fit(self, X, y, num_classes):
-        y = np.asarray(y)
-
-        if not np.issubdtype(y.dtype, np.integer):
-            raise ValueError("Nhãn phân loại phải được mã hóa thành số nguyên")
-
-        if num_classes < 1 or np.any(y < 0) or np.any(y >= num_classes):
-            raise ValueError("Nhãn phân loại không hợp lệ")
-
-        self.num_classes = num_classes
-
-        return super().fit(X, y)
-
     def predict_from_neighbors(self, neighbors, k=None):
         k = self.k if k is None else k
 
         if not 1 <= k <= neighbors.shape[1]:
             raise ValueError("Số láng giềng không hợp lệ")
 
-        y_neighbors = self.y_train[neighbors[:, :k]]
-        predictions = np.empty(len(neighbors), dtype=np.int64)
+        selected = neighbors[:, :k]
 
-        for i, labels in enumerate(y_neighbors):
-            # Bước 4: Đếm số phiếu của từng lớp
-            counts = np.bincount(
-                labels,
-                minlength=self.num_classes
-            )
+        # 3. Phân loại: bỏ phiếu đa số.
+        cls_neighbors = self.y_train_cls[selected]
 
-            # Bước 5: Chọn lớp có số phiếu cao nhất
-            predictions[i] = np.argmax(counts)
+        preds_cls = np.array([
+            np.argmax(np.bincount(labels, minlength=self.num_classes))
+            for labels in cls_neighbors
+        ], dtype=np.int64)
 
-        return predictions
+        # 4. Hồi quy: trung bình AQI của cùng K láng giềng.
+        preds_reg = np.mean(self.y_train_reg[selected], axis=1)
 
-    def predict(self, X):
-        neighbors = self.kneighbors(X)
-
-        return self.predict_from_neighbors(neighbors)
-
-
-# ==============================================================================
-# 2. KNN HỒI QUY (REGRESSION)
-# ==============================================================================
-
-class KNNRegressorScratch(KNNBase):
-    def __init__(self, k=3):
-        super().__init__(k)
-
-    def fit(self, X, y):
-        y = np.asarray(y, dtype=np.float64)
-
-        if not np.isfinite(y).all():
-            raise ValueError("AQI chứa giá trị không hợp lệ")
-
-        return super().fit(X, y)
-
-    def predict_from_neighbors(self, neighbors, k=None):
-        k = self.k if k is None else k
-
-        if not 1 <= k <= neighbors.shape[1]:
-            raise ValueError("Số láng giềng không hợp lệ")
-
-        y_neighbors = self.y_train[neighbors[:, :k]]
-
-        # Bước 4: Tính trung bình cộng AQI của K láng giềng
-        predictions = np.mean(y_neighbors, axis=1)
-
-        return predictions
+        return preds_cls, preds_reg
 
     def predict(self, X):
+        """Trả về đồng thời (y_pred_cls, y_pred_reg)."""
         neighbors = self.kneighbors(X)
 
         return self.predict_from_neighbors(neighbors)

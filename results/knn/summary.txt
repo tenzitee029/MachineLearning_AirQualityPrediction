@@ -1,24 +1,25 @@
-KẾT QUẢ KNN (PHÂN LOẠI + HỒI QUY)
+KẾT QUẢ MULTI-TASK KNN (PHÂN LOẠI + HỒI QUY)
 ============================================================
-Khoảng cách: Manhattan
-Siêu tham số Phân loại: {'k': 1}
-Siêu tham số Hồi quy: {'k': 3}
+Khoảng cách: Weighted Manhattan
+Siêu tham số: {'k': 7, 'feature_weights': [0.25, 1.0, 0.5, 1.0, 0.25, 4.0, 2.0, 1.0, 2.0, 1.0, 0.5, 0.25, 0.25]}
+Thời gian fit: 0.0019s
+Validation Joint Score: 0.977953
 
 PHÂN LOẠI:
-  Train: Acc=1.0000 | Macro-P=1.0000 | Macro-R=1.0000 | Macro-F1=1.0000
-  Val  : Acc=0.9127 | Macro-P=0.8711 | Macro-R=0.8627 | Macro-F1=0.8669
-  Test : Acc=0.9250 | Macro-P=0.8609 | Macro-R=0.8569 | Macro-F1=0.8583
+  Train: Acc=0.9817 | Macro-P=0.9750 | Macro-R=0.9621 | Macro-F1=0.9684
+  Val  : Acc=0.9712 | Macro-P=0.9657 | Macro-R=0.9556 | Macro-F1=0.9606
+  Test : Acc=0.9713 | Macro-P=0.9244 | Macro-R=0.9151 | Macro-F1=0.9196
 
 HỒI QUY:
-  Train: MAE=3.2282 | MSE=28.3566 | RMSE=5.3251 | R2=0.9922
-  Val  : MAE=4.7494 | MSE=68.7438 | RMSE=8.2912 | R2=0.9817
-  Test : MAE=4.8742 | MSE=60.5566 | RMSE=7.7818 | R2=0.9834
+  Train: MAE=1.8816 | MSE=7.9565 | RMSE=2.8207 | R2=0.9978
+  Val  : MAE=2.2995 | MSE=17.5166 | RMSE=4.1853 | R2=0.9953
+  Test : MAE=2.2142 | MSE=9.8786 | RMSE=3.1430 | R2=0.9973
 
 Lưu ý: Đánh giá Train có thể sử dụng chính mẫu đang được dự đoán làm láng giềng.
 
 THỬ NGHIỆM DỰ ĐOÁN 5 MẪU ĐẦU TIÊN TRONG TẬP TEST:
-  Mẫu 1: AQI thực=131 | AQI đoán=133.67 | Nhãn thực=Kém | Nhãn đoán=Kém
-  Mẫu 2: AQI thực=149 | AQI đoán=141.00 | Nhãn thực=Kém | Nhãn đoán=Xấu
-  Mẫu 3: AQI thực=124 | AQI đoán=124.33 | Nhãn thực=Kém | Nhãn đoán=Kém
-  Mẫu 4: AQI thực=130 | AQI đoán=137.00 | Nhãn thực=Kém | Nhãn đoán=Kém
-  Mẫu 5: AQI thực=125 | AQI đoán=150.33 | Nhãn thực=Kém | Nhãn đoán=Xấu
+  Mẫu 1: AQI thực=131 | AQI đoán=131.86 | Nhãn thực=Kém | Nhãn đoán=Kém
+  Mẫu 2: AQI thực=149 | AQI đoán=141.43 | Nhãn thực=Kém | Nhãn đoán=Kém
+  Mẫu 3: AQI thực=124 | AQI đoán=122.43 | Nhãn thực=Kém | Nhãn đoán=Kém
+  Mẫu 4: AQI thực=130 | AQI đoán=135.57 | Nhãn thực=Kém | Nhãn đoán=Kém
+  Mẫu 5: AQI thực=125 | AQI đoán=130.71 | Nhãn thực=Kém | Nhãn đoán=Kém
