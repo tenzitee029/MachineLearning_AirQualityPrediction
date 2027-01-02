@@ -58,18 +58,28 @@ def plot_regression_scatter(y_true, y_pred, split_label, save_path):
     plt.close()
 
 
-def plot_feature_importance(imp_cls, imp_reg, save_path):
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2))
+def plot_feature_importance(importances, save_path):
+    """Vẽ biểu đồ độ quan trọng của 13 đặc trưng cho mô hình Multi-task Random Forest."""
+    fig, ax = plt.subplots(figsize=(8, 5.2))
 
-    order_c = np.argsort(imp_cls)
-    axes[0].barh([FEATURE_COLS[i] for i in order_c], imp_cls[order_c], color="#2563eb")
-    axes[0].set_title("Độ quan trọng đặc trưng - Phân loại")
-    axes[0].grid(axis="x", linestyle=":", alpha=0.6)
+    order = np.argsort(importances)
+    vals = importances[order]
+    names = [FEATURE_COLS[i] for i in order]
 
-    order_r = np.argsort(imp_reg)
-    axes[1].barh([FEATURE_COLS[i] for i in order_r], imp_reg[order_r], color="#ea580c")
-    axes[1].set_title("Độ quan trọng đặc trưng - Hồi quy")
-    axes[1].grid(axis="x", linestyle=":", alpha=0.6)
+    bars = ax.barh(names, vals, color="#2563eb")
+    ax.set_xlabel("Độ quan trọng")
+    ax.set_title("Độ quan trọng đặc trưng - Multi-task Random Forest")
+    ax.set_xlim(0, max(vals) * 1.15 if len(vals) > 0 else 1.0)
+    ax.grid(axis="x", linestyle=":", alpha=0.6)
+
+    for bar, val in zip(bars, vals):
+        ax.text(
+            val + 0.008,
+            bar.get_y() + bar.get_height() / 2,
+            f"{val * 100:.2f}%",
+            va="center",
+            fontsize=8.5,
+        )
 
     plt.tight_layout()
     plt.savefig(save_path, dpi=200)
@@ -100,7 +110,6 @@ def save_multitask_plots(rf_mt):
         )
 
     plot_feature_importance(
-        rf_mt.feature_importances_,
         rf_mt.feature_importances_,
         os.path.join(CHARTS_DIR, "feature_importance.png"),
     )
