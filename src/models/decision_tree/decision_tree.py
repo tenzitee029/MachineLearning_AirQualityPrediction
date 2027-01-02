@@ -1,22 +1,8 @@
-"""
-Thuật toán Multi-task Decision Tree tự cài đặt (From Scratch) dựa trên kiến trúc Random Forest,
-dự đoán đồng thời 2 tác vụ trên cùng một cây quyết định:
-  1. Phân loại chất lượng không khí (6 mức VN-AQI) -> Entropy & Information Gain chuẩn hóa
-  2. Hồi quy dự đoán chỉ số AQI liên tục            -> MSE & Độ giảm phương sai chuẩn hóa
-
-Khác với Random Forest (lấy mẫu bootstrap và chọn ngẫu nhiên tập con đặc trưng),
-Decision Tree đơn lẻ duyệt toàn bộ đặc trưng trên toàn bộ tập huấn luyện tại mỗi nút chia:
-  - Tối ưu điểm tổng hợp: score = norm_IG + norm_MSE_red.
-  - Mỗi nút lá lưu đồng thời (nhãn_lớp, aqi_trung_bình).
-  - Dự đoán 1 lần trả về cả (y_pred_cls, y_pred_reg).
-"""
-
 import numpy as np
 
 
 class Node:
-    """Một nút trong cây quyết định (nút chia hoặc nút lá)."""
-
+    # Một nút trong cây quyết định (nút chia hoặc nút lá).
     def __init__(self, is_leaf=False, value=None, feature=None, threshold=None, left=None, right=None):
         self.is_leaf = is_leaf
         self.value = value          # Bộ (nhãn_lớp, aqi_trung_bình) tại nút lá
@@ -27,7 +13,7 @@ class Node:
 
 
 def compute_entropy(y, num_classes):
-    """H(S) = - sum(p_c * log2(p_c))"""
+    # H(S) = - sum(p_c * log2(p_c))
     n = len(y)
     if n == 0:
         return 0.0
@@ -41,7 +27,7 @@ def compute_entropy(y, num_classes):
 
 
 def compute_mse(y):
-    """MSE(S) = (1/n) * sum((y_i - mean(y))^2)"""
+    # MSE(S) = (1/n) * sum((y_i - mean(y))^2)
     if len(y) == 0:
         return 0.0
     mean_y = np.mean(y)
@@ -49,12 +35,6 @@ def compute_mse(y):
 
 
 class MultiTaskDecisionTreeScratch:
-    """
-    Cây quyết định đa nhiệm: tại mỗi nút chia, duyệt toàn bộ đặc trưng để tối ưu
-    tổng hợp độ giảm Entropy (Phân loại) và độ giảm MSE (Hồi quy) đã chuẩn hóa về [0, 1].
-    Mỗi nút lá lưu đồng thời (nhãn_lớp, aqi_trung_bình).
-    """
-
     def __init__(self, max_depth=None, min_samples_split=2, min_samples_leaf=1):
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
@@ -182,7 +162,7 @@ class MultiTaskDecisionTreeScratch:
         return Node(is_leaf=False, feature=best_feat, threshold=best_thresh, left=left_child, right=right_child)
 
     def predict(self, X):
-        """Trả về đồng thời (y_pred_cls, y_pred_reg)."""
+        # Trả về đồng thời (y_pred_cls, y_pred_reg).
         X = np.asarray(X, dtype=np.float64)
         preds_cls = np.empty(len(X), dtype=np.int64)
         preds_reg = np.empty(len(X), dtype=np.float64)
@@ -194,7 +174,7 @@ class MultiTaskDecisionTreeScratch:
         return preds_cls, preds_reg
 
     def get_depth(self):
-        """Tính độ sâu thực tế của cây."""
+        # Tính độ sâu thực tế của cây.
         def _depth(node):
             if node is None or node.is_leaf:
                 return 0
@@ -203,7 +183,7 @@ class MultiTaskDecisionTreeScratch:
         return _depth(self.root)
 
     def get_n_leaves(self):
-        """Đếm số nút lá của cây."""
+        # Đếm số nút lá của cây.
         def _leaves(node):
             if node is None:
                 return 0

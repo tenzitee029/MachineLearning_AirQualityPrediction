@@ -1,13 +1,3 @@
-"""
-Module vẽ biểu đồ đánh giá cho Multi-task Decision Tree và lưu vào results/decision_tree/charts/:
-  - confusion_matrix_train.png / _val.png / _test.png
-  - regression_actual_vs_pred_train.png / _val.png / _test.png
-  - feature_importance.png
-
-Có thể được gọi từ notebook hoặc chạy độc lập sau khi đã train xong:
-    python src/models/decision_tree/visualize.py
-"""
-
 import os
 import pickle
 import sys
@@ -81,7 +71,7 @@ def plot_feature_importance(importances, save_path):
 
 
 def save_multitask_plots(dt_mt):
-    """Vẽ đầy đủ biểu đồ cho mô hình Multi-task Decision Tree vào results/decision_tree/charts/."""
+    # Vẽ đầy đủ biểu đồ cho mô hình Multi-task Decision Tree vào results/decision_tree/charts/."""
     os.makedirs(CHARTS_DIR, exist_ok=True)
     split_labels = {"train": "Train", "val": "Validation", "test": "Test"}
 
@@ -110,7 +100,7 @@ def save_multitask_plots(dt_mt):
 
 
 def main():
-    """Chạy độc lập: nạp mô hình Multi-task đã lưu rồi vẽ toàn bộ biểu đồ vào charts/."""
+    # Chạy độc lập: nạp mô hình Multi-task đã lưu rồi vẽ toàn bộ biểu đồ vào charts/.
     with open(os.path.join(MODEL_DIR, "dt_multitask.pkl"), "rb") as f:
         dt_mt = pickle.load(f)
 

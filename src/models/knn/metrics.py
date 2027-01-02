@@ -1,8 +1,3 @@
-"""
-Module chứa cấu hình chung, hàm đọc dữ liệu đã chuẩn hóa
-và các hàm đánh giá KNN bằng NumPy.
-"""
-
 from pathlib import Path
 
 import numpy as np
@@ -26,14 +21,7 @@ FEATURE_COLS = [
     "is_event_anomaly"
 ]
 
-CLASS_NAMES = [
-    "Tốt",
-    "Trung bình",
-    "Kém",
-    "Xấu",
-    "Rất xấu",
-    "Nguy hại"
-]
+CLASS_NAMES = ["Tốt", "Trung bình", "Kém", "Xấu", "Rất xấu", "Nguy hại"]
 
 LABEL_TO_ID = {
     name: i for i, name in enumerate(CLASS_NAMES)
@@ -41,7 +29,7 @@ LABEL_TO_ID = {
 
 
 def load_split(split_name):
-    """Đọc tập dữ liệu Train, Validation hoặc Test đã chuẩn hóa."""
+    # Đọc tập dữ liệu Train, Validation hoặc Test đã chuẩn hóa.
     path = DATA_DIR / f"{split_name}.csv"
 
     df = pd.read_csv(path)
@@ -58,12 +46,9 @@ def load_split(split_name):
     return X, y_cls, y_reg
 
 
-# ==============================================================================
 # CÁC HÀM ĐÁNH GIÁ PHÂN LOẠI (CLASSIFICATION)
-# ==============================================================================
-
 def build_confusion_matrix(y_true, y_pred, num_classes=None):
-    """Tạo ma trận nhầm lẫn: hàng là nhãn thực tế, cột là nhãn dự đoán."""
+    # Tạo ma trận nhầm lẫn: hàng là nhãn thực tế, cột là nhãn dự đoán.
     if num_classes is None:
         num_classes = len(CLASS_NAMES)
 
@@ -79,7 +64,7 @@ def build_confusion_matrix(y_true, y_pred, num_classes=None):
 
 
 def eval_cls(y_true, y_pred):
-    """Tính Accuracy, Macro Precision, Macro Recall và Macro F1."""
+    # Tính Accuracy, Macro Precision, Macro Recall và Macro F1.
     num_classes = len(CLASS_NAMES)
 
     cm = build_confusion_matrix(
@@ -116,28 +101,16 @@ def eval_cls(y_true, y_pred):
     }
 
 
-# ==============================================================================
 # CÁC HÀM ĐÁNH GIÁ HỒI QUY (REGRESSION)
-# ==============================================================================
-
 def eval_reg(y_true, y_pred):
-    """Tính MAE, MSE, RMSE và R2."""
+    # Tính MAE, MSE, RMSE và R2.
     errors = y_true - y_pred
-
     mae = float(np.mean(np.abs(errors)))
-
     mse = float(np.mean(errors ** 2))
-
     rmse = float(np.sqrt(mse))
-
     ss_res = float(np.sum(errors ** 2))
-
-    ss_tot = float(
-        np.sum((y_true - np.mean(y_true)) ** 2)
-    )
-
+    ss_tot = float(np.sum((y_true - np.mean(y_true)) ** 2))
     r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
-
     return {
         "MAE": mae,
         "MSE": mse,

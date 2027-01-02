@@ -1,20 +1,7 @@
-"""
-Thuật toán Multi-task Random Forest tự cài đặt (From Scratch) dự đoán đồng thời 2 tác vụ:
-  1. Phân loại chất lượng không khí (6 mức VN-AQI) -> Entropy & Information Gain chuẩn hóa
-  2. Hồi quy dự đoán chỉ số AQI liên tục            -> MSE & Độ giảm phương sai chuẩn hóa
-
-Một rừng cây duy nhất chia sẻ cấu trúc:
-  - Tại mỗi nút chia, tối ưu điểm tổng hợp: score = norm_IG + norm_MSE_red.
-  - Mỗi nút lá lưu đồng thời (nhãn_lớp, aqi_trung_bình).
-  - Dự đoán 1 lần trả về cả (y_pred_cls, y_pred_reg).
-"""
-
 import numpy as np
 
-
 class Node:
-    """Một nút trong cây quyết định (nút chia hoặc nút lá)."""
-
+    # Một nút trong cây quyết định (nút chia hoặc nút lá).
     def __init__(self, is_leaf=False, value=None, feature=None, threshold=None, left=None, right=None):
         self.is_leaf = is_leaf
         self.value = value          # Bộ (nhãn_lớp, aqi_trung_bình) tại nút lá
@@ -25,7 +12,7 @@ class Node:
 
 
 def compute_entropy(y, num_classes):
-    """H(S) = - sum(p_c * log2(p_c))"""
+    # H(S) = - sum(p_c * log2(p_c))
     n = len(y)
     if n == 0:
         return 0.0
@@ -39,7 +26,7 @@ def compute_entropy(y, num_classes):
 
 
 def compute_mse(y):
-    """MSE(S) = (1/n) * sum((y_i - mean(y))^2)"""
+    # MSE(S) = (1/n) * sum((y_i - mean(y))^2)
     if len(y) == 0:
         return 0.0
     mean_y = np.mean(y)
@@ -47,18 +34,13 @@ def compute_mse(y):
 
 
 def create_bootstrap_sample_multitask(X, y_cls, y_reg, rng):
-    """Lấy ngẫu nhiên có hoàn lại N mẫu đồng bộ cho cả 2 nhãn."""
+    # Lấy ngẫu nhiên có hoàn lại N mẫu đồng bộ cho cả 2 nhãn.
     n_samples = len(X)
     indices = rng.integers(0, n_samples, size=n_samples)
     return X[indices], y_cls[indices], y_reg[indices]
 
 
 class MultiTaskDecisionTreeScratch:
-    """
-    Cây quyết định đa nhiệm: tại mỗi nút chia, tối ưu tổng hợp độ giảm Entropy (Phân loại)
-    và độ giảm MSE (Hồi quy) đã chuẩn hóa về [0, 1]. Mỗi nút lá lưu (nhãn_lớp, aqi_trung_bình).
-    """
-
     def __init__(self, max_depth=None, max_features=8):
         self.max_depth = max_depth
         self.max_features = max_features
@@ -188,11 +170,6 @@ class MultiTaskDecisionTreeScratch:
 
 
 class MultiTaskRandomForestScratch:
-    """
-    Random Forest đa nhiệm: 1 rừng cây duy nhất dự đoán đồng thời cả Phân loại (category)
-    và Hồi quy (aqi) từ cùng một tập cây quyết định chia sẻ cấu trúc.
-    """
-
     def __init__(self, n_estimators=100, max_depth=None, max_features=8, bootstrap=True, random_state=42):
         self.n_estimators = n_estimators
         self.max_depth = max_depth
@@ -227,7 +204,7 @@ class MultiTaskRandomForestScratch:
         return self
 
     def predict(self, X):
-        """Trả về đồng thời (y_pred_cls, y_pred_reg)."""
+        # Trả về đồng thời (y_pred_cls, y_pred_reg).
         n = len(X)
         cls_preds = np.empty((self.n_estimators, n), dtype=np.int64)
         reg_preds = np.empty((self.n_estimators, n), dtype=np.float64)

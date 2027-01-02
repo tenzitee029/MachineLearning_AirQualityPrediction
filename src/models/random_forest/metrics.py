@@ -1,8 +1,3 @@
-"""
-Module chứa cấu hình chung (13 đặc trưng, 6 nhãn VN-AQI), hàm đọc dữ liệu
-và các hàm tính metrics bằng NumPy thuần (không dùng scikit-learn).
-"""
-
 import os
 import numpy as np
 import pandas as pd
@@ -13,7 +8,7 @@ DATA_DIR = os.path.join(PROJECT_ROOT, "data", "unscaled")
 MODEL_DIR = os.path.join(PROJECT_ROOT, "saved_models", "random_forest")
 RESULT_DIR = os.path.join(PROJECT_ROOT, "results", "random_forest")
 
-# 13 đặc trưng đầu vào (đồng bộ với decision_tree/common.py)
+# 13 đặc trưng đầu vào
 FEATURE_COLS = [
     "co", "no", "no2", "o3", "so2", "pm2_5", "pm10", "nh3",
     "temperature_C", "humidity_%", "rain_mm", "wind_speed_kmh",
@@ -25,7 +20,7 @@ LABEL_TO_ID = {name: i for i, name in enumerate(CLASS_NAMES)}
 
 
 def load_split(split_name):
-    """Đọc 1 tập dữ liệu ('train', 'val' hoặc 'test') từ data/unscaled/."""
+    # Đọc 1 tập dữ liệu ('train', 'val' hoặc 'test') từ data/unscaled/.
     path = os.path.join(DATA_DIR, f"{split_name}.csv")
     df = pd.read_csv(path)
     X = df[FEATURE_COLS].to_numpy(dtype=np.float64)
@@ -34,11 +29,9 @@ def load_split(split_name):
     return X, y_cls, y_reg
 
 
-# ==============================================================================
 # CÁC HÀM ĐÁNH GIÁ PHÂN LOẠI (CLASSIFICATION)
-# ==============================================================================
 def build_confusion_matrix(y_true, y_pred, num_classes=None):
-    """Tạo ma trận nhầm lẫn: hàng là nhãn thực tế, cột là nhãn dự đoán."""
+    # Tạo ma trận nhầm lẫn: hàng là nhãn thực tế, cột là nhãn dự đoán.
     if num_classes is None:
         num_classes = len(CLASS_NAMES)
     cm = np.zeros((num_classes, num_classes), dtype=np.int64)
@@ -48,7 +41,7 @@ def build_confusion_matrix(y_true, y_pred, num_classes=None):
 
 
 def eval_cls(y_true, y_pred):
-    """Tính Accuracy, Macro Precision, Macro Recall và Macro F1."""
+    # Tính Accuracy, Macro Precision, Macro Recall và Macro F1.
     num_classes = len(CLASS_NAMES)
     cm = build_confusion_matrix(y_true, y_pred, num_classes)
     accuracy = float(np.mean(y_true == y_pred))
@@ -75,11 +68,9 @@ def eval_cls(y_true, y_pred):
     }
 
 
-# ==============================================================================
 # CÁC HÀM ĐÁNH GIÁ HỒI QUY (REGRESSION)
-# ==============================================================================
 def eval_reg(y_true, y_pred):
-    """Tính MAE, RMSE và R^2."""
+    # Tính MAE, RMSE và R^2.
     errors = y_true - y_pred
     mae = float(np.mean(np.abs(errors)))
     rmse = float(np.sqrt(np.mean(errors ** 2)))

@@ -1,20 +1,14 @@
-"""
-Module chứa cấu hình chung (13 đặc trưng, 6 nhãn VN-AQI), hàm đọc dữ liệu
-và các hàm tính metrics bằng NumPy thuần (không dùng scikit-learn),
-đồng bộ với src/models/random_forest/metrics.py.
-"""
-
 import os
 import numpy as np
 import pandas as pd
 
-# Thư mục gốc của dự án (đi lên 3 cấp từ src/models/decision_tree/metrics.py)
+# Thư mục gốc của dự án 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 DATA_DIR = os.path.join(PROJECT_ROOT, "data", "unscaled")
 MODEL_DIR = os.path.join(PROJECT_ROOT, "saved_models", "decision_tree")
 RESULT_DIR = os.path.join(PROJECT_ROOT, "results", "decision_tree")
 
-# 13 đặc trưng đầu vào (đồng bộ với random_forest/metrics.py)
+# 13 đặc trưng đầu vào
 FEATURE_COLS = [
     "co", "no", "no2", "o3", "so2", "pm2_5", "pm10", "nh3",
     "temperature_C", "humidity_%", "rain_mm", "wind_speed_kmh",
@@ -35,11 +29,9 @@ def load_split(split_name):
     return X, y_cls, y_reg
 
 
-# ==============================================================================
 # CÁC HÀM ĐÁNH GIÁ PHÂN LOẠI (CLASSIFICATION)
-# ==============================================================================
 def build_confusion_matrix(y_true, y_pred, num_classes=None):
-    """Tạo ma trận nhầm lẫn: hàng là nhãn thực tế, cột là nhãn dự đoán."""
+    # Tạo ma trận nhầm lẫn: hàng là nhãn thực tế, cột là nhãn dự đoán.
     if num_classes is None:
         num_classes = len(CLASS_NAMES)
     cm = np.zeros((num_classes, num_classes), dtype=np.int64)
@@ -49,7 +41,7 @@ def build_confusion_matrix(y_true, y_pred, num_classes=None):
 
 
 def eval_cls(y_true, y_pred):
-    """Tính Accuracy, Macro Precision, Macro Recall và Macro F1."""
+    # Tính Accuracy, Macro Precision, Macro Recall và Macro F1.
     num_classes = len(CLASS_NAMES)
     cm = build_confusion_matrix(y_true, y_pred, num_classes)
     accuracy = float(np.mean(y_true == y_pred))
@@ -76,11 +68,9 @@ def eval_cls(y_true, y_pred):
     }
 
 
-# ==============================================================================
 # CÁC HÀM ĐÁNH GIÁ HỒI QUY (REGRESSION)
-# ==============================================================================
 def eval_reg(y_true, y_pred):
-    """Tính MAE, RMSE và R^2."""
+    # Tính MAE, RMSE và R^2.
     errors = y_true - y_pred
     mae = float(np.mean(np.abs(errors)))
     rmse = float(np.sqrt(np.mean(errors ** 2)))

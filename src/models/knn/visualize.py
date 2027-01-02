@@ -1,14 +1,3 @@
-"""
-Module vẽ biểu đồ đánh giá cho Multi-task KNN và lưu vào results/knn/charts/:
-  - confusion_matrix_train.png / _val.png / _test.png
-  - regression_actual_vs_pred_train.png / _val.png / _test.png
-  - feature_weights.png
-  - tuning_k.png
-
-Có thể được gọi từ notebook hoặc chạy độc lập sau khi đã train xong:
-    python -m src.models.knn.visualize
-"""
-
 import pickle
 
 import matplotlib.pyplot as plt
@@ -24,14 +13,12 @@ from src.models.knn.metrics import (
     load_split,
 )
 
-
 CHARTS_DIR = RESULT_DIR / "charts"
-
 SPLITS = ("train", "val", "test")
 
 
 def plot_confusion_matrix(y_true, y_pred, split_label, save_path):
-    """Vẽ ma trận nhầm lẫn của bài toán phân loại."""
+    # Vẽ ma trận nhầm lẫn của bài toán phân loại.
 
     cm = build_confusion_matrix(y_true, y_pred, len(CLASS_NAMES))
 
@@ -70,7 +57,7 @@ def plot_confusion_matrix(y_true, y_pred, split_label, save_path):
 
 
 def plot_regression_scatter(y_true, y_pred, split_label, save_path):
-    """So sánh AQI thực tế và AQI dự đoán."""
+    # So sánh AQI thực tế và AQI dự đoán.
 
     fig, ax = plt.subplots(figsize=(7, 5.5))
 
@@ -107,7 +94,7 @@ def plot_regression_scatter(y_true, y_pred, split_label, save_path):
 
 
 def plot_feature_weights(weights, save_path):
-    """Vẽ trọng số đặc trưng đã tối ưu cho cả hai nhiệm vụ."""
+    # Vẽ trọng số đặc trưng đã tối ưu cho cả hai nhiệm vụ.
 
     weights = np.asarray(weights)
 
@@ -139,7 +126,7 @@ def plot_feature_weights(weights, save_path):
 
 
 def plot_tuning(best_k, save_path):
-    """So sánh kết quả dò K trước và sau tối ưu trọng số."""
+    # So sánh kết quả dò K trước và sau tối ưu trọng số.
 
     df = pd.read_csv(RESULT_DIR / "tuning.csv")
 
@@ -192,7 +179,7 @@ def plot_tuning(best_k, save_path):
 
 
 def save_multitask_plots(knn_mt, splits_data=None):
-    """Vẽ và lưu toàn bộ biểu đồ đánh giá Multi-task KNN."""
+    # Vẽ và lưu toàn bộ biểu đồ đánh giá Multi-task KNN.
 
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -238,7 +225,7 @@ def save_multitask_plots(knn_mt, splits_data=None):
 
 
 def main():
-    """Nạp mô hình Multi-task đã lưu và vẽ biểu đồ."""
+    # Nạp mô hình Multi-task đã lưu và vẽ biểu đồ.
 
     with open(MODEL_DIR / "knn_multitask.pkl", "rb") as f:
         knn_mt = pickle.load(f)
