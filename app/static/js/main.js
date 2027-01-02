@@ -194,11 +194,8 @@ function resetResults() {
     $("classificationBox").className = "output-box";
     $("categoryIconBox").innerHTML = defaultIcon;
     $("categoryValue").textContent = "Chưa có kết quả";
-    $("categoryPill").textContent = "";
-    $("categoryDesc").textContent = "Nhập thông số và nhấn Dự đoán.";
 
     $("metaModel").textContent = "Mô hình trả về: —";
-    $("metaTime").textContent = "Cập nhật: —";
     $("jsonInspector").textContent = "Chưa có dữ liệu dự đoán.";
 
     $("staleNote").classList.remove("is-visible");
@@ -323,9 +320,6 @@ function renderResults(payload, result) {
         </svg>`;
 
     $("categoryValue").textContent = category;
-    $("categoryPill").textContent = badge;
-    $("categoryDesc").textContent =
-        `Mô hình phân loại mẫu vào mức ${category}.`;
 
     legends.forEach(item => {
         const matched = item.dataset.level === category;
@@ -337,9 +331,6 @@ function renderResults(payload, result) {
     /* Metadata & trạng thái */
     $("metaModel").textContent =
         `Mô hình trả về: ${result.model_name} (${result.inference_time_ms} ms)`;
-
-    $("metaTime").textContent =
-        `Cập nhật: ${new Date().toLocaleTimeString("vi-VN")}`;
 
     /* Cập nhật JSON Inspector cho nhà phát triển tích hợp Python API */
     $("jsonInspector").textContent = JSON.stringify({
@@ -472,10 +463,6 @@ async function initialize() {
         const available = Object.values(models)
             .filter(model => model.available);
 
-        $("modeBadge").className = "pill pill-mode-live";
-        $("modeBadge").textContent =
-            `${available.length}/3 thuật toán sẵn sàng`;
-
         if (!models.knn?.available) {
             const knnCard = document.querySelector('[data-algo="knn"]');
 
@@ -502,11 +489,26 @@ async function initialize() {
 buildGauge();
 resetResults();
 
-$("modeBadge").textContent = "Đang nạp mô hình...";
-
-document.querySelector(".app-footer").textContent =
-    "Đồ án Machine Learning — Dự đoán chất lượng không khí TP.HCM";
-
 updateControls();
 
 window.addEventListener("pywebviewready", initialize, { once: true });
+
+/* ================= THANH BÊN TRƯỢT XEM JSON ================= */
+function openJsonDrawer() {
+    $("jsonDrawer").classList.add("is-open");
+    $("jsonDrawerBackdrop").classList.add("is-open");
+    $("jsonDrawer").setAttribute("aria-hidden", "false");
+}
+
+function closeJsonDrawer() {
+    $("jsonDrawer").classList.remove("is-open");
+    $("jsonDrawerBackdrop").classList.remove("is-open");
+    $("jsonDrawer").setAttribute("aria-hidden", "true");
+}
+
+$("openJsonDrawerBtn").addEventListener("click", openJsonDrawer);
+$("closeJsonDrawerBtn").addEventListener("click", closeJsonDrawer);
+$("jsonDrawerBackdrop").addEventListener("click", closeJsonDrawer);
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeJsonDrawer();
+});
